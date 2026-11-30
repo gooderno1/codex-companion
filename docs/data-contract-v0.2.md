@@ -75,7 +75,7 @@
   - `event_msg.payload.rate_limits`
 - 本地 session 兼容读取 `rate_limits.primary` 与 `rate_limits.secondary`；页面业务窗口按时长分类，不把槽位名当成永久业务语义。
 
-### 1.2 Git
+### 1.2 Git 与 GitHub
 
 - 会话 `cwd` 向上查找 `.git`
 - 配置的本地仓库根目录递归扫描
@@ -83,7 +83,7 @@
 - 如果用户在设置页清空仓库根目录并保存，应用回退到默认自动发现路径；不会保存一个导致仓库扫描永久为空的配置
 - Windows 开机自启偏好写入 Electron `userData/settings.json` 的 `startup.launchAtLogin`，默认值为 `false`。仅 Windows 正式安装版调用 Electron 登录启动项 API；保存时先确认系统状态已更新，再持久化偏好，持久化失败时尝试回滚系统状态。应用每次启动会按本地偏好重新校准；开发模式和非 Windows 平台不注册启动项。
 - 总览变化显示偏好写入 Electron `userData/settings.json` 的 `overview.comparisonDisplay`，合法值为 `percentage / absolute`，默认 `percentage`；旧配置缺少该字段时自动补为默认值。切换只改变顶部四卡的变化说明，不触发 Codex / Git 重新采集。
-- 设置页 `Git 与授权` 只读取本机 `git --version`、`git config --global user.name` 和 `git config --global user.email` 状态；当前版本不检测 GitHub 登录、不读取 GitHub 远端 API，也不保存 GitHub token；后续接入 GitHub 云端能力时再提供授权引导。本机未安装 Git 时，Codex 用量、额度、赠送重置和通知仍可用，代码仓库页、提交数、增删行和仓库归因降级为不可用，并在设置页和代码仓库页展示 Git for Windows 安装指引。
+- 代码仓库页通过独立 IPC 请求 gh 当前账号的完整可见关联仓库。固定使用 github.com，按 GitHub 仓库 ID 去重、按 owner 和登录名区分自有及其他关联仓库。原有 repositories.items / summary.totalTracked 表示本机工作目录。按 origin 精确关联，同一远端的多个工作目录可分别查看。
 - 重点命令：
   - `git rev-list --count --since=... HEAD`
   - `git log --numstat --format=tformat:`
@@ -285,7 +285,7 @@
 ## 4. 首版边界
 
 - 不上传原始 session
-- 不读取 GitHub 远端 API
+- 仓库清单通过 GitHub CLI 只读查询，提交与增删行继续使用本地 Git。
 - 未定价模型的估值函数返回 null；事件 apiPricingStatus / creditPricingStatus 标为 unpriced。兼容数值聚合字段只累加已知部分，内部加数 0 不表示免费；模型详情继续展示未定价。
 - 不把自然月 Token 或默认计费月 Token 伪装成真实月额度；月额度必须等待 Codex 原始 `rate_limits` 暴露可验证字段。
 

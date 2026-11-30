@@ -2265,7 +2265,7 @@ async function collectDashboardSnapshot(
       refreshHistory: options.refreshHistory ?? [],
       notes: [
         ...codex.notes,
-        "代码改动基于 Git 已提交历史与当前工作区 diff，不读取云端仓库信息。",
+        "代码改动基于本机 Git 已提交历史与当前工作区 diff。",
         `计费月 Token 默认按每月第 ${preferences.billingMonthStartDay} 天 00:00 起算；月额度字段仍以 Codex rate_limits 是否暴露为准。`
       ]
     },

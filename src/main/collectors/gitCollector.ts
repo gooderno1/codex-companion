@@ -187,10 +187,10 @@ async function discoverReposUnderRoot(
       continue;
     }
 
-    const hasGitDirectory = entries.some(
-      (entry) => entry.isDirectory() && entry.name === ".git"
+    const hasGitMarker = entries.some(
+      (entry) => entry.name === ".git" && (entry.isDirectory() || entry.isFile())
     );
-    if (hasGitDirectory) {
+    if (hasGitMarker) {
       discovered.add(current.directory);
       continue;
     }
@@ -222,7 +222,7 @@ export async function collectGitData({
   now = new Date()
 }: CollectGitDataArgs): Promise<CollectedGitData> {
   const sessionRepoMap = new Map<string, string>();
-  const resolvedRepoPaths = new Set<string>();
+  const resolvedRepoPaths = new Map<string, string>();
 
   for (const session of sessions) {
     if (!session.cwd) {
@@ -236,7 +236,7 @@ export async function collectGitData({
 
     const repoId = repoIdFor(repoPath);
     sessionRepoMap.set(session.sessionId, repoId);
-    resolvedRepoPaths.add(repoPath);
+    resolvedRepoPaths.set(repoId, repoPath);
   }
 
   const effectiveRoots = [...new Set(repoRoots.map((item) => path.resolve(item)))];
@@ -246,7 +246,7 @@ export async function collectGitData({
 
   for (const repoGroup of scannedRepoGroups) {
     for (const repoPath of repoGroup) {
-      resolvedRepoPaths.add(repoPath);
+      resolvedRepoPaths.set(repoIdFor(repoPath), repoPath);
     }
   }
 
@@ -276,7 +276,7 @@ export async function collectGitData({
   );
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
 
-  for (const repoPath of [...resolvedRepoPaths].sort()) {
+  for (const repoPath of [...resolvedRepoPaths.values()].sort()) {
     const repoId = repoIdFor(repoPath);
     const attributedSessions = sessions.filter(
       (session) => sessionRepoMap.get(session.sessionId) === repoId

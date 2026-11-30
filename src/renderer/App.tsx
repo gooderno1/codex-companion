@@ -1,4 +1,5 @@
 import { nextTableSort, sortTableRows, type TableSortState } from "../shared/tableSort";
+import { RepositoryInventory } from "./components/RepositoryInventory";
 import { TableSortHeader } from "./components/TableSortHeader";
 import { formatCompactToken, exactTokenLabel } from "../shared/tokenFormat";
 import React, {
@@ -74,7 +75,7 @@ const PAGE_META: Record<
   "quota-estimation": { title: "额度估算", subtitle: "本地成本、窗口等价值与计算依据" },
   repositories: {
     title: "代码仓库",
-    subtitle: "同步 Git 仓库活动与 Codex 投入"
+    subtitle: "GitHub 账号仓库与本机代码活动"
   },
   notifications: {
     title: "通知",
@@ -731,7 +732,7 @@ function repoDisplayName(repo: RepoMetric) {
 }
 
 function latestRepoCommitAt(repo: RepoMetric) {
-  return repo.recentCommits[0]?.authoredAt ?? repo.lastCodexAt ?? repo.lastSyncedAt;
+  return repo.recentCommits[0]?.authoredAt ?? null;
 }
 
 function buildRepositoryCards(snapshot: DashboardSnapshot): OverviewMetricCardData[] {
@@ -743,7 +744,7 @@ function buildRepositoryCards(snapshot: DashboardSnapshot): OverviewMetricCardDa
       key: "repoToday",
       label: "今日改动",
       value: `${formatNumber(summary.todayChangedLines)} 行`,
-      detail: "已同步仓库中的今日累计",
+      detail: "本机工作区今日累计",
       icon: "code",
       tone: "blue",
       sourceStatus
@@ -768,7 +769,7 @@ function buildRepositoryCards(snapshot: DashboardSnapshot): OverviewMetricCardDa
     },
     {
       key: "repoSynced",
-      label: "同步仓库",
+      label: "本机工作区",
       value: formatNumber(summary.totalTracked),
       detail: `${formatNumber(summary.attributedRepoCount)} 个有 Codex 归因`,
       icon: "repo",
@@ -1188,11 +1189,11 @@ function FooterNote({ snapshot }: { snapshot: DashboardSnapshot }) {
   return (
     <footer className="footer-note">
       <span className="footer-source">
-        数据来源：Codex 本地 sessions、archived_sessions、本地 Git；不读取云端仓库信息。
+        数据来源：Codex 本地 sessions、archived_sessions 和本机 Git。
       </span>
       <span className="footer-chip">session {snapshot.sourceHealth.sessionFilesScanned}</span>
       <span className="footer-chip">archived {snapshot.sourceHealth.archivedFilesScanned}</span>
-      <span className="footer-chip">仓库 {snapshot.sourceHealth.repoCount}</span>
+      <span className="footer-chip">本机工作区 {snapshot.sourceHealth.repoCount}</span>
       <span className="footer-pricing">
         定价来源：{snapshot.pricingMeta.apiRateSource}；{snapshot.pricingMeta.codexRateSource}
       </span>
@@ -1204,10 +1205,10 @@ function RepositoriesFooter({ snapshot }: { snapshot: DashboardSnapshot }) {
   return (
     <footer className="footer-note repositories-footer">
       <span className="footer-source">
-        数据来源：Codex 本地 sessions、archived_sessions、定时同步 Git 快照；不读取 GitHub 云端元数据。
+        活动来源：本机 Git 与 Codex 会话。
       </span>
       <span className="footer-chip">最近同步 {formatTime(snapshot.generatedAt)}</span>
-      <span className="footer-chip">仓库 {snapshot.repositories.summary.totalTracked}</span>
+      <span className="footer-chip">本机工作区 {snapshot.repositories.summary.totalTracked}</span>
       <span className="footer-chip">归因 {snapshot.repositories.summary.attributedRepoCount}</span>
     </footer>
   );
@@ -1439,9 +1440,9 @@ function DataSourceStatusPanel({
     ? "未安装 Git"
     : detectionLabel(isGitDetected, pending);
   const gitHelpText = isGitCommandMissing
-    ? "未安装 Git 时，代码仓库页和提交改动统计会暂不可用"
+    ? "安装 Git 后可读取本机提交和改动"
     : isGitDetected
-      ? `已发现 ${formatNumber(snapshot?.repositories.summary.totalTracked ?? 0)} 个仓库`
+      ? `已发现 ${formatNumber(snapshot?.repositories.summary.totalTracked ?? 0)} 个本机工作区`
       : "未命中时请手动选择代码项目上级目录";
 
   return (
@@ -1479,7 +1480,7 @@ function FirstLoadPanel({
     <section className="first-load-panel">
       <div className="first-load-copy">
         <h3>正在首次自动检测本机数据源</h3>
-        <p>应用会先尝试默认 Codex 目录和常见代码目录。Codex 用量不依赖 Git；如果本机没有 Git，只会影响代码仓库统计和提交改动归因。</p>
+        <p>应用会先尝试默认 Codex 目录和常见代码目录。Codex 用量不依赖 Git；如果本机没有 Git，只会影响本机提交和改动统计。</p>
       </div>
       <DataSourceStatusPanel snapshot={snapshot} preferences={preferences} gitStatus={gitStatus} />
     </section>
@@ -1487,7 +1488,7 @@ function FirstLoadPanel({
 }
 
 function GitInstallGuide({
-  title = "安装 Git 后启用代码仓库统计",
+  title = "安装 Git 后启用本机代码活动统计",
   compact = false
 }: {
   title?: string;
@@ -1498,7 +1499,7 @@ function GitInstallGuide({
       <div>
         <strong>{title}</strong>
         <p>
-          Codex 用量、额度和通知不依赖 Git；代码仓库页、提交数、增删行和仓库归因需要本机
+          Codex 用量、额度和通知不依赖 Git；本机提交数和增删行统计需要本机
           Git 命令。
         </p>
       </div>
@@ -1996,7 +1997,7 @@ function SettingsPage({
         <div className="section-toolbar">
           <div>
             <h3>新用户使用路径</h3>
-            <p>先接通 Codex 本机数据；如果需要代码仓库统计，再准备本机 Git。</p>
+            <p>先接通 Codex 本机数据；查看本机提交和改动需要安装 Git。</p>
           </div>
         </div>
         <div className="onboarding-step-grid">
@@ -2007,7 +2008,7 @@ function SettingsPage({
           </article>
           <article>
             <span>2</span>
-            <strong>按需启用 Git 仓库统计</strong>
+            <strong>按需启用本机活动统计</strong>
             <p>没有 Git 也能看 Codex 用量；安装 Git 后才能读取本地仓库提交和改动。</p>
           </article>
           <article>
@@ -2122,7 +2123,7 @@ function SettingsPage({
         <div className="section-toolbar">
           <div>
             <h3>仓库根目录</h3>
-            <p>用于扫描本机 Git 仓库，并把 Codex 会话归因到具体项目。</p>
+            <p>用于发现本机工作区，关联 GitHub 仓库及 Codex 活动。</p>
           </div>
           <span className={`detection-pill ${detectionClass(isGitDetected, pendingDetection)}`}>
             {detectionLabel(isGitDetected, pendingDetection)}
@@ -2237,7 +2238,7 @@ function SettingsPage({
         <div className="section-toolbar">
           <div>
             <h3>Git 与授权</h3>
-            <p>当前版本只读取本机 Git；不检测 GitHub 登录，也不请求 GitHub token。</p>
+            <p>打开「代码仓库」时，应用会通过 gh 读取 github.com 当前账号的仓库。</p>
           </div>
           <span className={`detection-pill ${gitStatus?.available ? "is-ok" : "is-missing"}`}>
             {gitIdentityLabel(gitStatus)}
@@ -2253,10 +2254,10 @@ function SettingsPage({
           <span>user.email</span>
           <strong>{gitStatus?.userEmail ?? "未配置"}</strong>
           <span>云端授权</span>
-          <strong>当前无需 GitHub 授权</strong>
+          <strong>使用 GitHub CLI 当前账号（gh auth login）</strong>
         </div>
         <p className="settings-note">
-          {gitStatus?.message ?? "正在检测本机 Git 状态。"} 后续如果加入 GitHub PR、Issue 或云端同步能力，再在这里提供登录检测和授权引导。
+          {gitStatus?.message ?? "正在检测本机 Git 状态。"}
         </p>
         {gitStatus?.available === false ? <GitInstallGuide compact /> : null}
       </SectionCard>
@@ -3672,10 +3673,12 @@ function LedgerPage({ snapshot }: { snapshot: DashboardSnapshot }) {
   );
 }
 
-function RepositoriesPage({
+function LocalRepositoriesPage({
   snapshot,
+  initialRepoId,
   gitStatus
 }: {
+  initialRepoId: string | null;
   snapshot: DashboardSnapshot;
   gitStatus: GitIntegrationStatus | null;
 }) {
@@ -3685,7 +3688,7 @@ function RepositoriesPage({
     direction: "desc"
   });
   const [selectedRepoId, setSelectedRepoId] = useState<string | null>(
-    snapshot.repositories.items[0]?.id ?? null
+    initialRepoId ?? snapshot.repositories.items[0]?.id ?? null
   );
   const deferredQuery = useDeferredValue(query);
   const cards = useMemo(() => buildRepositoryCards(snapshot), [snapshot]);
@@ -3721,7 +3724,7 @@ function RepositoriesPage({
     <div className="repositories-layout">
       {isGitCommandMissing ? (
         <SectionCard className="repo-git-empty">
-          <GitInstallGuide title="未检测到本机 Git，代码仓库统计暂不可用" />
+          <GitInstallGuide title="未检测到本机 Git，本机提交与改动统计暂不可用" />
           <div className="repo-git-empty-actions">
             <button
               type="button"
@@ -3779,9 +3782,9 @@ function RepositoriesPage({
         <SectionCard className="repo-list-card">
           <div className="section-toolbar repo-list-toolbar">
             <div>
-              <h3>Git 仓库详情</h3>
+              <h3>本机工作区</h3>
             </div>
-            <span className="repo-list-meta">共 {formatNumber(sortedRepos.length)} 个仓库</span>
+            <span className="repo-list-meta">共 {formatNumber(sortedRepos.length)} 个工作区</span>
           </div>
 
           <div className="project-table-wrap repo-table-wrap">
@@ -3872,6 +3875,7 @@ function RepositoriesPage({
                   <div className="repo-detail-copy">
                     <h4>{selectedRepo.name}</h4>
                     <p>{repoDisplayName(selectedRepo)}</p>
+                    <p>{selectedRepo.path}</p>
                   </div>
                 </div>
                 <div className="repo-detail-meta">
@@ -4039,6 +4043,7 @@ function WidgetView({
 }
 
 export default function App() {
+  const [repositoryRefreshKey, setRepositoryRefreshKey] = useState(0);
   const [page, setPage] = useState<AppPage>(resolvePageFromHash());
   const [notificationKey, setNotificationKey] = useState<string | null>(
     resolveNotificationKeyFromHash
@@ -4421,21 +4426,17 @@ export default function App() {
     currentPage !== "settings" &&
     currentPage !== "notifications" &&
     currentPage !== "refresh-history" &&
+    currentPage !== "repositories" &&
     snapshot?.generatedFrom === "pending";
   const needsDataSetup =
     currentPage !== "settings" &&
     currentPage !== "notifications" &&
     currentPage !== "refresh-history" &&
+    currentPage !== "repositories" &&
     !isFirstLoadPending &&
     snapshot !== null &&
-    (snapshot.sourceHealth.sourceStatus !== "observed" ||
-      snapshot.repositories.summary.totalTracked === 0);
-  const setupMessage =
-    snapshot && !codexDetected(snapshot)
-      ? "未检测到 Codex 会话数据，请确认 Codex 数据目录是否指向本机 .codex。"
-      : gitStatus?.available === false
-        ? "未检测到本机 Git 命令；Codex 用量仍可查看，代码仓库统计需要先安装 Git。"
-        : "未检测到 Git 仓库，请确认仓库根目录是否包含本机代码项目。";
+    snapshot.sourceHealth.sourceStatus !== "observed";
+  const setupMessage = "请确认 Codex 数据目录是否指向保存本机会话的 .codex 目录。";
   const updateActions = {
     busy: updateBusy,
     onCheck: checkForApplicationUpdate,
@@ -4545,14 +4546,20 @@ export default function App() {
               notifications={notifications}
               onMarkRead={markNotificationsRead}
             />
-            <span className={`status-pill ${sourceStatusClass(snapshot?.sourceHealth.sourceStatus ?? "pending")}`}>
+            {currentPage !== "repositories" && <span className={`status-pill ${sourceStatusClass(snapshot?.sourceHealth.sourceStatus ?? "pending")}`}>
               {sourceStatusLabel(snapshot?.sourceHealth.sourceStatus ?? "pending")}
-            </span>
+            </span>}
             <button
               type="button"
               className="action-button"
               disabled={loading}
-              onClick={() => currentPage === "quota-estimation" ? window.dispatchEvent(new Event("quota-estimation:refresh")) : void refresh(true)}
+              onClick={() => {
+                if (currentPage === "quota-estimation") window.dispatchEvent(new Event("quota-estimation:refresh"));
+                else {
+                  if (currentPage === "repositories") setRepositoryRefreshKey(key => key + 1);
+                  void refresh(true);
+                }
+              }}
             >
               <span className="button-icon">
                 <Glyph name="refresh" />
@@ -4560,7 +4567,7 @@ export default function App() {
               {loading ? "采集中" : "刷新"}
             </button>
             <div className="snapshot-label">
-              <span>快照</span>
+              <span>本机快照</span>
               <strong>{formatTime(snapshot?.generatedAt ?? null)}</strong>
             </div>
           </div>
@@ -4580,7 +4587,7 @@ export default function App() {
           </div>
         ) : null}
         {error ? <div className="error-banner">{error}</div> : null}
-        {loading && !snapshot && currentPage !== "quota-estimation" ? <div className="loading-card">正在读取本机 Codex 与 Git 数据…</div> : null}
+        {loading && !snapshot && currentPage !== "repositories" && currentPage !== "quota-estimation" ? <div className="loading-card">正在读取本机 Codex 与 Git 数据…</div> : null}
         {isPending ? <div className="loading-hint">界面正在切换到最新快照…</div> : null}
         {isFirstLoadPending && currentPage !== "quota-estimation" ? (
           <FirstLoadPanel snapshot={snapshot} preferences={preferences} gitStatus={gitStatus} />
@@ -4604,6 +4611,12 @@ export default function App() {
         ) : null}
 
         <div className="page-viewport">
+          {currentPage === "repositories" && <RepositoryInventory refreshKey={repositoryRefreshKey}
+            localRepos={snapshot?.generatedFrom === "pending" ? undefined : snapshot?.repositories.items}
+            renderLocal={id => snapshot && snapshot.generatedFrom !== "pending" ? <>
+              <LocalRepositoriesPage snapshot={snapshot} gitStatus={gitStatus} initialRepoId={id} />
+              <RepositoriesFooter snapshot={snapshot} />
+            </> : <p>正在读取本机工作区…</p>} />}
           {currentPage === "quota-estimation" ? <QuotaEstimationPage sourceKey={preferences?.codexHome ?? ""} /> : null}
           {snapshot ? (
             <>
@@ -4616,9 +4629,6 @@ export default function App() {
               />
             ) : null}
             {currentPage === "ledger" ? <LedgerPage snapshot={snapshot} /> : null}
-            {currentPage === "repositories" ? (
-              <RepositoriesPage snapshot={snapshot} gitStatus={gitStatus} />
-            ) : null}
             {currentPage === "notifications" ? (
               <NotificationPage
                 key={notificationKey ?? "notifications"}
@@ -4649,7 +4659,6 @@ export default function App() {
             ) : null}
 
             {currentPage === "ledger" ? <FooterNote snapshot={snapshot} /> : null}
-            {currentPage === "repositories" ? <RepositoriesFooter snapshot={snapshot} /> : null}
             </>
           ) : null}
         </div>

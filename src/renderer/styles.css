@@ -4133,3 +4133,33 @@ svg {
     grid-template-columns: 1fr;
   }
 }
+.repo-inventory-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.repo-local-link {
+  display: block;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.repo-inventory-layout {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  min-height: 0;
+}
+
+.repo-inventory-table {
+  min-width: 0;
+}
+
+.repo-inventory-table td {
+  overflow-wrap: anywhere;
+}

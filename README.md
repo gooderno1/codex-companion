@@ -3,7 +3,7 @@
 `Codex Companion`（中文名：`Codex 伴侣`）是一个面向 Codex 重度用户的非官方开源桌面伴侣，用于在本机查看 Codex 额度、Token、API 等价成本和本地 Git 代码活动。
 
 > 本项目是非官方工具，不隶属于 OpenAI，也不代表 OpenAI 或 Codex 官方产品。
-> 本项目采用 local-first 设计，不上传原始 Codex session 文件，也不读取用户仓库的 GitHub 云端元数据；当前额度只通过 Codex 官方 Usage 接口读取。
+> 本项目采用 local-first 设计，不上传原始 Codex session 文件，打开代码仓库页时通过本机 GitHub CLI 只读查询账号仓库，当前额度通过 Codex 官方 Usage 接口读取。
 
 ## 当前状态
 
@@ -31,7 +31,7 @@
 - 展示 Codex 赠送重置次数；新版 Codex 返回逐笔明细时直接展示官方获取时间和到期时间，明细缺失或被截断的库存继续按本地观测与 30 天规则估算，并明确标注来源。
 - 后台刷新、启动刷新和手动刷新后按本机快照触发提醒：点击 Windows 系统通知或顶部单条“查看详情”会唤起主窗口、进入通知页并选中对应消息；顶部铃铛保留快速摘要，通知页支持筛选、分页、详情和标记已读；赠送重置过期提醒只在提前 `7 天 / 3 天 / 1 天 / 12 小时 / 1 小时` 各提醒一次，额度提醒在对应周期阈值到达时提醒一次。
 - 按模型聚合自然月 Token 与 API 等价成本。
-- 按 Git 仓库归因 Codex 会话，并展示仓库提交、增删行与近期提交。
+- 「代码仓库 → 我的仓库」展示当前账号拥有的 GitHub 仓库。「组织与协作」列出其他关联仓库。匹配 origin 的本机工作区可直接查看提交、增删行与 Codex 投入。
 - 设置页按单列展示新用户使用路径、Codex 数据目录、仓库根目录、计费月起始日、Git 本机身份状态、刷新历史摘要和本机数据边界；完整刷新历史在独立页面分页查看，并可返回设置页。
 - Windows 正式安装版可在设置页启用或关闭开机自启；默认关闭，配置保存在本机并同步到 Windows 登录启动项，源码开发模式不会注册 `electron.exe`。
 - 刷新时展示采集阶段、耗时、新解析文件数与缓存复用数。
@@ -123,7 +123,7 @@
 
 ### 本机 Git 安装
 
-Codex Companion 不要求登录 GitHub，但代码仓库统计需要本机 `git` 命令。Windows 用户可安装 Git for Windows：`https://git-scm.com/download/win`。安装完成后重启应用或点击刷新，再在设置页确认仓库根目录。
+代码仓库页默认展示 GitHub 自有仓库，另可切换组织与协作仓库。请先安装 GitHub CLI 并运行 gh auth login。仅查看本机工作区活动时，可以直接使用本机 `git` 命令。Windows 用户可安装 Git for Windows：`https://git-scm.com/download/win`。安装完成后重启应用或点击刷新，再在设置页确认仓库根目录。
 
 ## 数据来源
 
@@ -131,7 +131,7 @@ Codex Companion 不要求登录 GitHub，但代码仓库统计需要本机 `git`
 - Codex 当前额度：Codex 官方桌面端同源的 `https://chatgpt.com/backend-api/wham/usage` 只读响应；仅在主进程内使用本机 Codex 登录凭据完成鉴权。
 - Codex 额度历史与回退：JSONL 中的 `rate_limits`，继续用于本地周期证据、reset 检测，以及官方 Usage 请求失败时的降级显示。
 - Codex 赠送重置：本机 app-server `account/rateLimits/read` 的 `rateLimitResetCredits.availableCount / credits[]`；只读，不调用 consume。
-- Git 仓库：会话 `cwd` 反推仓库根目录，以及用户配置的本地仓库根目录。
+- 本机工作区：会话 `cwd` 反推仓库根目录，以及用户配置的本地仓库根目录。
 - 本地配置与快照：Electron `userData` 目录，例如 Windows 下通常位于 `%APPDATA%\codex-companion`。
 - 本机通知状态：`notification-state.json`，保存提醒 key、标题、正文、类别、级别、触发时间、系统通知时间和已读时间；固定里程碑 key 用于避免 5 分钟自动刷新反复提醒，也用于通知页展示详情。
 - Windows 应用图标：`build/app-icon.ico`，由本项目自定义 `BrandMark` 几何生成，用于安装包、主窗口和托盘图标。
@@ -142,7 +142,7 @@ Codex Companion 不要求登录 GitHub，但代码仓库统计需要本机 `git`
 - 不上传仓库源码。
 - 不向本项目或第三方服务器上传仓库名、路径、模型明细或成本数据。
 - 当前额度请求只发往 Codex 官方 `chatgpt.com`：访问令牌与账号 ID 仅在主进程内存中用于鉴权，不写入快照、不传给 renderer、不记录日志。
-- 当前版本不检测 GitHub 登录、不请求 GitHub token；设置页的 Git 与授权区只展示本机 `git` 命令、`user.name` 和 `user.email` 状态，并说明后续接入 GitHub 云端能力时再提供授权引导。
+- GitHub 仓库清单通过 gh 当前账号读取。凭据由 CLI 管理，账号清单仅存于页面内存。
 - 增量缓存只保存 JSONL 文件路径、`size`、`mtimeMs` 和解析后的聚合统计结果，不保存用户输入正文或模型输出正文。
 - 应用内提醒和系统通知只使用聚合后的额度余量、赠送重置官方/估算到期时间和本机快照状态，不包含账号、邮箱、原始 app-server 响应、用户输入正文或模型输出正文。
 

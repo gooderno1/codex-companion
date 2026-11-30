@@ -68,7 +68,7 @@ export async function readGitIntegrationStatus(): Promise<GitIntegrationStatus> 
       userEmail: null,
       checkedAt,
       cloudAuth: "not-required",
-      message: "未检测到可执行的 git 命令；代码仓库页只能等待本机 Git 可用后再扫描。"
+      message: "未检测到可执行的 git 命令；本机提交与改动统计暂不可用。"
     };
   }
 
@@ -86,7 +86,7 @@ export async function readGitIntegrationStatus(): Promise<GitIntegrationStatus> 
     cloudAuth: "not-required",
     message:
       userName && userEmail
-        ? "已检测到本机 Git 身份；当前版本只读取本地仓库，不检测 GitHub 登录，也不需要 GitHub token。"
+        ? "已检测到本机 Git 提交身份。GitHub 仓库清单使用 gh 的当前登录账号。"
         : "已检测到 git 命令，但全局 user.name 或 user.email 未配置；本地扫描仍可运行，提交身份建议在 Git 中补齐。"
   };
 }
