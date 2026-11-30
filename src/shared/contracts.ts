@@ -569,6 +569,7 @@ export interface CodexCompanionApi {
   getNotifications(): Promise<DashboardNotificationEntry[]>;
   markNotificationsRead(keys?: string[]): Promise<DashboardNotificationEntry[]>;
   getGitIntegrationStatus(): Promise<GitIntegrationStatus>;
+  getGitHubInventory(): Promise<import("./githubRepositories").GitHubInventory>;
   getUpdateState(): Promise<UpdateState>;
   checkForUpdates(): Promise<UpdateState>;
   downloadUpdate(): Promise<UpdateState>;

@@ -31,6 +31,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Verify GitHub repository inventory
+        run: node scripts/verify-github-repositories.mjs
+
       - name: Verify updater contract
         run: npm run verify:updater
 

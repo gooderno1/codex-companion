@@ -42,6 +42,7 @@ import { QuotaEstimationService } from "./quotaEstimationService";
 import { SnapshotStore } from "./state/snapshotStore";
 import { UpdateService } from "./updateService";
 import { readGitIntegrationStatus } from "./utils/git";
+import { readGitHubInventory } from "./githubRepositories";
 
 let mainWindow: BrowserWindow | null = null;
 let widgetWindow: BrowserWindow | null = null;
@@ -957,6 +958,7 @@ function registerIpcHandlers() {
     await openNotification(key);
   });
   ipcMain.handle("git:status", async () => readGitIntegrationStatus());
+  ipcMain.handle("github:inventory", () => readGitHubInventory());
   ipcMain.handle("updates:get-state", async () => updateService?.getState());
   ipcMain.handle("updates:check", async () => updateService?.checkForUpdates());
   ipcMain.handle("updates:download", async () => updateService?.downloadUpdate());
