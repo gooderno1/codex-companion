@@ -1,6 +1,7 @@
 import { nextTableSort, sortTableRows, type TableSortState } from "../shared/tableSort";
 import { useGitHubInventory } from "./components/useGitHubInventory";
-import { repositoryRows, type RepositoryRow, type RepositoryScope } from "../shared/repositoryWorkbench";
+import { useGitHubActivity } from "./components/useGitHubActivity";
+import { codePeriods, codeSource, latestCommit, repositoryRows, type RepositoryRow, type RepositoryScope } from "../shared/repositoryWorkbench";
 import { TableSortHeader } from "./components/TableSortHeader";
 import { formatCompactToken, exactTokenLabel } from "../shared/tokenFormat";
 import React, {
@@ -26,7 +27,6 @@ import type {
   ModelMetric,
   OverviewProjectItem,
   PeriodMetric,
-  RepoMetric,
   RefreshHistoryEntry,
   RefreshTrigger,
   SourceStatus,
@@ -728,16 +728,12 @@ function projectIconTone(projectName: string): ProjectIconTone {
   return tones[hash % tones.length];
 }
 
-function repoDisplayName(repo: RepoMetric) {
-  return repo.fullName ?? "未配置远端";
-}
-
-function latestRepoCommitAt(repo: RepoMetric) {
-  return repo.recentCommits[0]?.authoredAt ?? null;
-}
-
 function buildRepositoryCards(rows: RepositoryRow[], ready: boolean, scope: RepositoryScope): OverviewMetricCardData[] {
-  const measured = rows.flatMap(row => row.local ? [row.local] : []);
+  const measured = rows.flatMap(row => {
+    const periods = codePeriods(row);
+    return periods ? [periods] : [];
+  });
+  const localCount = rows.filter(row => row.local).length;
   const periods = [
     ["today", "今日改动", "code", "blue"],
     ["sevenDays", "近 7 日改动", "calendar", "teal"],
@@ -745,8 +741,8 @@ function buildRepositoryCards(rows: RepositoryRow[], ready: boolean, scope: Repo
   ] as const;
   const cards: OverviewMetricCardData[] = periods.map(([key, label, icon, tone]) => ({
     key, label, icon, tone,
-    value: measured.length ? formatNumber(measured.reduce((sum, repo) => sum + repo.activity[key].changedLines, 0)) + " 行" : "—",
-    detail: ready ? `本机 Git 已覆盖 ${measured.length} / ${rows.length}` : "正在读取",
+    value: measured.length ? formatNumber(measured.reduce((sum, repo) => sum + repo[key].changedLines, 0)) + " 行" : "—",
+    detail: ready ? `本机 ${localCount} · GitHub ${measured.length - localCount} · 共 ${rows.length}` : "正在读取",
     sourceStatus: measured.length ? "observed" : ready ? "unobserved" : "pending"
   }));
   cards.push({
@@ -1158,7 +1154,7 @@ function RepositoriesFooter({ snapshot }: { snapshot: DashboardSnapshot }) {
   return (
     <footer className="footer-note repositories-footer">
       <span className="footer-source">
-        活动来源：本机 Git 与 Codex 会话。
+        代码活动：本机 Git 或 GitHub 默认分支。Codex 投入：本机会话。
       </span>
       <span className="footer-chip">最近同步 {formatTime(snapshot.generatedAt)}</span>
       <span className="footer-chip">本机工作区 {snapshot.repositories.summary.totalTracked}</span>
@@ -3641,25 +3637,32 @@ function RepositoryWorkbench({ snapshot, gitStatus, refreshKey }: {
   const localRows = localReady ? snapshot?.repositories.items : undefined;
   const scope = inventory?.status === "unavailable" ? "local" : requestedScope;
   const ready = scope === "local" ? localReady : inventory?.status === "ready";
-  const rows = useMemo(() => repositoryRows(scope, inventory, localRows ?? [], choices), [scope, inventory, localRows, choices]);
+  const baseRows = useMemo(() => repositoryRows(scope, inventory, localRows ?? [], choices), [scope, inventory, localRows, choices]);
+  const missingIds = localReady ? baseRows.filter(row => !row.local && row.cloud).map(row => row.id) : [];
+  const asOf = inventory?.status === "ready" ? [inventory.checkedAt, snapshot?.generatedAt ?? ""].sort()[1] : null;
+  const remote = useGitHubActivity(missingIds, asOf);
+  const rows = useMemo(() => baseRows.map(row => ({ ...row, github: row.local ? undefined : remote[row.id] })), [baseRows, remote]);
   const keyword = useDeferredValue(query).trim().toLowerCase();
   const sortedRepos = useMemo(() => {
     const filtered = rows.filter(row => [row.name, row.fullName, ...row.workspaces.map(item => item.path)].some(text => text?.toLowerCase().includes(keyword)));
     return sortTableRows(filtered, sort, (row, key) => {
       if (key === "name") return row.name;
       if (key === "codex") return row.codex?.tokens;
-      if (key === "recentCommit") return row.local?.recentCommits[0]?.authoredAt;
-      return row.local?.activity[key].changedLines;
+      if (key === "recentCommit") return latestCommit(row)?.at;
+      return codePeriods(row)?.[key].changedLines;
     }, row => row.fullName ?? row.id);
   }, [rows, keyword, sort]);
   const selected = sortedRepos.find(row => row.id === selectedRepoId) ?? sortedRepos[0];
   const selectedRepo = selected?.local;
+  const selectedCode = selected && codePeriods(selected);
+  const selectedCommit = selected && latestCommit(selected);
+  const remoteDetail = selected?.github?.status === "ready" ? selected.github : null;
   const cards = buildRepositoryCards(rows, ready, scope);
   const handleRepoSort = (key: RepoSort) => setSort(current => nextTableSort(current, key));
   const scopeLabels = { owned: "我的仓库", shared: "组织与协作", local: "本机工作区" };
   const owned = inventory?.status === "ready" ? inventory.items.filter(item => item.nameWithOwner.split("/")[0].toLowerCase() === inventory.login.toLowerCase()).length : undefined;
   const counts = { owned, shared: inventory?.status === "ready" ? inventory.items.length - (owned ?? 0) : undefined, local: localRows?.length };
-  const baseTime = snapshot?.generatedAt;
+  const baseTime = asOf ?? snapshot?.generatedAt;
   return (
     <div className="repositories-layout">
       <div className="repo-page-toolbar">
@@ -3726,6 +3729,7 @@ function RepositoryWorkbench({ snapshot, gitStatus, refreshKey }: {
                 {sortedRepos.length > 0 ? (
                   sortedRepos.map((row) => {
                     const repo = row.local;
+                    const periods = codePeriods(row);
                     const isSelected = selected?.id === row.id;
                     return (
                       <tr
@@ -3746,17 +3750,18 @@ function RepositoryWorkbench({ snapshot, gitStatus, refreshKey }: {
                                 ) : null}
                               </div>
                               <div className="repo-subline">{row.fullName ?? repo?.path}</div>
+                              <div className="repo-subline">{codeSource(row)}</div>
                             </div>
                           </div>
                         </td>
-                        <td>{repo ? formatNumber(repo.activity.today.changedLines) : "—"}</td>
-                        <td>{repo ? formatNumber(repo.activity.sevenDays.changedLines) : "—"}</td>
-                        <td>{repo ? formatNumber(repo.activity.month.changedLines) : "—"}</td>
+                        <td>{periods ? formatNumber(periods.today.changedLines) : "—"}</td>
+                        <td>{periods ? formatNumber(periods.sevenDays.changedLines) : "—"}</td>
+                        <td>{periods ? formatNumber(periods.month.changedLines) : "—"}</td>
                         <td className="repo-codex-cell">
                           <strong>{row.codex ? formatCompactToken(row.codex.tokens) : "—"}</strong>
                           <small>{row.codex ? formatUsd(row.codex.cost) : "—"}</small>
                         </td>
-                        <td>{formatRelativeTime(repo ? latestRepoCommitAt(repo) : null, baseTime)}</td>
+                        <td>{formatRelativeTime(latestCommit(row)?.at ?? null, baseTime)}</td>
                       </tr>
                     );
                   })
@@ -3788,43 +3793,39 @@ function RepositoryWorkbench({ snapshot, gitStatus, refreshKey }: {
               {selected.workspaces.map(item => <option key={item.id} value={item.id}>{item.path}</option>)}
             </select>
           </label>}
-          {selectedRepo ? (
+          {selected ? (
             <>
               <div className="repo-detail-head">
                 <div className="repo-detail-title">
-                  <span className={`repo-detail-icon project-icon-${projectIconTone(selectedRepo.name)}`}>
+                  <span className={`repo-detail-icon project-icon-${projectIconTone(selected.name)}`}>
                     <Glyph name="repo" />
                   </span>
                   <div className="repo-detail-copy">
                     <h4>{selected.name}</h4>
-                    <p>{repoDisplayName(selectedRepo)}</p>
-                    <p>{selectedRepo.path}</p>
+                    <p>{selected.fullName ?? selected.name}</p>
+                    {selectedRepo && <p>{selectedRepo.path}</p>}
                   </div>
                 </div>
                 <div className="repo-detail-meta">
-                  {selectedRepo.defaultBranch ? (
-                    <span className="repo-inline-badge">{selectedRepo.defaultBranch}</span>
-                  ) : null}
-                  <span>最近提交：{formatRelativeTime(latestRepoCommitAt(selectedRepo), baseTime)}</span>
+                  <span className="repo-inline-badge">{codeSource(selected)}{selectedRepo?.defaultBranch ? " · " + selectedRepo.defaultBranch : ""}</span>
+                  <span>最近提交：{formatRelativeTime(selectedCommit?.at ?? null, baseTime)}</span>
                 </div>
               </div>
 
               <div className="repo-detail-stats">
-                {[
-                  ["今日改动", `${formatNumber(selectedRepo.activity.today.changedLines)} 行`],
-                  ["近 7 日改动", `${formatNumber(selectedRepo.activity.sevenDays.changedLines)} 行`],
-                  ["本月改动", `${formatNumber(selectedRepo.activity.month.changedLines)} 行`]
-                ].map(([label, value]) => (
-                  <article key={label} className="repo-detail-stat">
+                {([["today", "今日改动"], ["sevenDays", "近 7 日改动"], ["month", "本月改动"]] as const).map(([key, label]) => {
+                  const stats = selectedCode?.[key];
+                  return <article key={key} className="repo-detail-stat">
                     <span>{label}</span>
-                    <strong>{value}</strong>
-                  </article>
-                ))}
+                    <strong>{stats ? formatNumber(stats.changedLines) + " 行" : "—"}</strong>
+                    {stats && <small>{formatNumber(stats.commits)} 次提交 · +{formatNumber(stats.additions)} / −{formatNumber(stats.deletions)}</small>}
+                  </article>;
+                })}
               </div>
 
               <div className="repo-detail-panel">
                 <div className="repo-detail-panel-head">
-                  <h4>Codex 投入概览</h4>
+                  <h4>Codex 投入 · 本机会话</h4>
                   {selected.workspaces.length > 1 && <small>合计 {selected.workspaces.length} 个工作区</small>}
                 </div>
                 <div className="repo-codex-overview">
@@ -3838,7 +3839,7 @@ function RepositoryWorkbench({ snapshot, gitStatus, refreshKey }: {
                   </article>
                   <article className="repo-overview-item">
                     <span>关联会话</span>
-                    <strong>{formatNumber(selected.codex?.sessions ?? 0)}</strong>
+                    <strong>{selected.codex ? formatNumber(selected.codex.sessions) : "—"}</strong>
                   </article>
                   <article className="repo-overview-item">
                     <span>最近 Codex 活动</span>
@@ -3852,36 +3853,20 @@ function RepositoryWorkbench({ snapshot, gitStatus, refreshKey }: {
                   <h4>最近提交</h4>
                 </div>
                 <div className="repo-commit-list">
-                  {selectedRepo.recentCommits.length > 0 ? (
-                    selectedRepo.recentCommits.slice(0, 1).map((commit) => (
-                      <article key={commit.hash} className="repo-commit-item">
-                        <div className="repo-commit-copy">
-                          <strong>{commit.summary}</strong>
-                          <span>{repoDisplayName(selectedRepo)}</span>
-                        </div>
-                        <div className="repo-commit-meta">
-                          <span className="repo-commit-hash">{commit.hash.slice(0, 7)}</span>
-                          <span>{formatRelativeTime(commit.authoredAt, baseTime)}</span>
-                        </div>
-                      </article>
-                    ))
-                  ) : (
-                    <div className="empty-inline">当前仓库暂无最近提交记录</div>
-                  )}
+                  {selectedCommit ? (
+                    <article className="repo-commit-item">
+                      <div className="repo-commit-copy"><strong>{selectedCommit.summary}</strong><span>{selected.fullName ?? selected.name}</span></div>
+                      <div className="repo-commit-meta"><span className="repo-commit-hash">{selectedCommit.hash.slice(0, 7)}</span><span>{formatRelativeTime(selectedCommit.at, baseTime)}</span></div>
+                    </article>
+                  ) : <div className="empty-inline">{selectedCode ? "暂无提交记录" : codeSource(selected)}</div>}
                 </div>
               </div>
 
               <div className="repo-status-row">
-                <span>远端地址：{selectedRepo.remoteUrl ?? "未配置远端"}</span>
-                <span>最近同步：{formatShortDate(selectedRepo.lastSyncedAt ?? baseTime ?? null)}</span>
+                <span>远端地址：{selectedRepo?.remoteUrl ?? (selected.cloud ? "https://github.com/" + selected.fullName : "未配置远端")}</span>
+                <span>最近同步：{formatShortDate(selectedRepo?.lastSyncedAt ?? remoteDetail?.asOf ?? null)}</span>
               </div>
             </>
-          ) : selected ? (
-            <div className="repo-detail-empty">
-              <h4>{selected.fullName}</h4>
-              <p>{localReady ? "尚未匹配本机目录，改动行数与 Codex 投入未知。" : "正在读取本机 Git 与 Codex 活动。"}</p>
-              <button type="button" className="secondary-button" onClick={() => void window.codexCompanion.openPage("settings")}>配置本机仓库目录</button>
-            </div>
           ) : (
             <div className="repo-detail-empty">
               <h4>请选择仓库</h4>

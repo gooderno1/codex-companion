@@ -1,5 +1,5 @@
 import type { RepoMetric } from "./contracts";
-import { githubNameFromOrigin, type GitHubInventory, type GitHubRepository } from "./githubRepositories";
+import { githubNameFromOrigin, type GitHubInventory, type GitHubRepository, type GitHubActivity, type RepositoryPeriods } from "./githubRepositories";
 
 export type RepositoryScope = "owned" | "shared" | "local";
 export interface RepositoryRow {
@@ -9,7 +9,24 @@ export interface RepositoryRow {
   cloud?: GitHubRepository;
   workspaces: RepoMetric[];
   local?: RepoMetric;
+  github?: GitHubActivity;
   codex?: { tokens: number; cost: number; sessions: number; lastAt: string | null };
+}
+
+export function codePeriods(row: RepositoryRow): RepositoryPeriods | undefined {
+  return row.local?.activity ?? (row.github?.status === "ready" ? row.github.activity : undefined);
+}
+
+export function latestCommit(row: RepositoryRow) {
+  const local = row.local?.recentCommits[0];
+  if (row.local) return local ? { hash: local.hash, at: local.authoredAt, summary: local.summary } : null;
+  return row.github?.status === "ready" ? row.github.latest : null;
+}
+
+export function codeSource(row: RepositoryRow) {
+  if (row.local) return "本机 Git";
+  if (row.github?.status === "ready") return row.github.branch ? "GitHub · " + row.github.branch : "GitHub · 空仓库";
+  return row.github?.status === "unavailable" ? "GitHub · 读取失败" : "GitHub · 读取中";
 }
 
 function codexActivity(workspaces: RepoMetric[]): RepositoryRow["codex"] {

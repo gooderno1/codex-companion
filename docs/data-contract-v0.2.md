@@ -279,7 +279,7 @@
 ## 4. 首版边界
 
 - 不上传原始 session
-- 仓库清单通过 GitHub CLI 只读查询，提交与增删行继续使用本地 Git。
+- 仓库页优先取本机工作区。未匹配的仓库通过 gh 查询默认分支并固定首次读取的 HEAD，按 committedDate 汇总当前自然日、滚动 7 天和自然月的提交数、additions、deletions。改动行数为增删之和。空仓库显示零，分页失败显示未知并排除在汇总覆盖数外。GitHub 数据仅进入仓库工作台，Codex 归因保持本机口径。
 - 未定价模型的估值函数返回 null；事件 apiPricingStatus / creditPricingStatus 标为 unpriced。兼容数值聚合字段只累加已知部分，内部加数 0 不表示免费；模型详情继续展示未定价。
 - 不把自然月 Token 或默认计费月 Token 伪装成真实月额度；月额度必须等待 Codex 原始 `rate_limits` 暴露可验证字段。
 
