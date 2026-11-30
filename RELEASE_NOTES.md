@@ -4,6 +4,21 @@
 
 Windows 正式发布的签名范围、角色、人工审批、元数据和验证规则见 [CODE_SIGNING_POLICY.md](./CODE_SIGNING_POLICY.md)。当前定价发布仍为未签名版本；固定 stable Release 自动下载和用户确认安装继续开放，普通退出不安装。如后续取得可用签名，再切换为可信 publisher 校验。
 
+## [2026-11-30] v0.8.0 代码仓库页
+
+- 包含 v0.8.0-dev.2 仓库页修正和 v0.8.0-dev.3 稳定版打包，基于 v0.7.17 稳定版。独立开发的 LifeHub 设备账本和主线的模型计费历史页面保留在各自开发分支与主线。
+- 「代码仓库」默认通过已登录的 GitHub CLI 展示当前账号拥有的公开、私有、Fork 和已归档仓库。「组织与协作」可查看其他关联仓库。
+- 本机工作区通过 GitHub origin 关联仓库，可分别查看多个工作树的提交、改动与 Codex 活动。账号清单读取失败时仍可查看本机活动。
+- 查看云端清单需安装 gh 并登录 github.com。升级沿用现有配置，安装包保持现行未签名策略，安装需要用户确认。
+- 仓库分页、空账号、跨主机关联和断网降级已由回归或 Windows 桌面实测覆盖。
+
+### 正式发布验收
+
+- 稳定标签指向 eb61835。[标签 CI](https://github.com/gooderno1/codex-companion/actions/runs/46403858345) 与 [Windows 打包](https://github.com/gooderno1/codex-companion/actions/runs/46403858282) 均通过。[v0.8.0](https://github.com/gooderno1/codex-companion/releases/tag/v0.8.0) 已设为 Latest。
+- 四项公开附件的 SHA256 与工作流产物一致。latest.yml 的安装包路径、字节数与 SHA512 相符，blockmap 的 4935 块合计覆盖 103046238 字节。
+- Windows 安装包版本 0.8.0，签名状态 NotSigned。SHA256 为 `59de82d9b509bbc19f24d4eb375d3952735324592d51e78d7c57f98ac5596b19`。
+- 从 Windows 实际安装的 0.7.17 打开「设置 → 应用更新」，稳定通道显示可用版本 v0.8.0，并按已有偏好开始下载。
+
 ## [2026-11-25] v0.7.17 release: 补齐 Rosalind、Cyber 与 Astra Law 计费
 
 - 包含 v0.7.17-dev.1，基于 v0.7.15 稳定版。开发主线的桌面历史入口保留在 v0.7.16 开发迭代。
