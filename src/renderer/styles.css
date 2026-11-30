@@ -4139,27 +4139,15 @@ svg {
   gap: 8px;
 }
 
-.repo-local-link {
-  display: block;
-  background: transparent;
-  border: 0;
-  color: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-  text-align: left;
-  overflow-wrap: anywhere;
+.repo-inventory-tabs button[aria-pressed="true"] {
+  background: var(--accent-soft, #e5f1ff);
+  font-weight: 700;
 }
-.repo-inventory-layout {
+.repo-workspace-select {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 10px;
-  min-height: 0;
+  gap: 4px;
 }
-
-.repo-inventory-table {
+.repo-workspace-select select {
   min-width: 0;
-}
-
-.repo-inventory-table td {
-  overflow-wrap: anywhere;
+  max-width: 100%;
 }

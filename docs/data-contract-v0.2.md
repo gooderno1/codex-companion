@@ -77,7 +77,7 @@
 - 如果用户在设置页清空仓库根目录并保存，应用回退到默认自动发现路径；不会保存一个导致仓库扫描永久为空的配置
 - Windows 开机自启偏好写入 Electron `userData/settings.json` 的 `startup.launchAtLogin`，默认值为 `false`。仅 Windows 正式安装版调用 Electron 登录启动项 API；保存时先确认系统状态已更新，再持久化偏好，持久化失败时尝试回滚系统状态。应用每次启动会按本地偏好重新校准；开发模式和非 Windows 平台不注册启动项。
 - 总览变化显示偏好写入 Electron `userData/settings.json` 的 `overview.comparisonDisplay`，合法值为 `percentage / absolute`，默认 `percentage`；旧配置缺少该字段时自动补为默认值。切换只改变顶部四卡的变化说明，不触发 Codex / Git 重新采集。
-- 代码仓库页通过独立 IPC 请求 gh 当前账号的完整可见关联仓库。固定使用 github.com，按 GitHub 仓库 ID 去重、按 owner 和登录名区分自有及其他关联仓库。原有 repositories.items / summary.totalTracked 表示本机工作目录。按 origin 精确关联，同一远端的多个工作目录可分别查看。
+- 代码仓库页通过独立 IPC 请求 gh 当前账号的完整可见关联仓库。固定使用 github.com，按 GitHub 仓库 ID 去重、按 owner 和登录名区分自有及其他关联仓库。repositories.items / summary.totalTracked 表示仓库页发现的本机工作目录，另包含 Codex 项目清单中自身带 .git 的根目录。总览与账本继续使用会话及配置目录。按 origin 精确关联，同一远端的多个工作目录可分别查看。
 - 重点命令：
   - `git rev-list --count --since=... HEAD`
   - `git log --numstat --format=tformat:`
