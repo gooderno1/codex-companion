@@ -1,3 +1,10 @@
+import type { CodeActivity } from "./contracts";
+
+export type RepositoryPeriods = Record<"today" | "sevenDays" | "month", CodeActivity>;
+export type GitHubActivity =
+  | { status: "ready"; branch: string | null; latest: { hash: string; at: string; summary: string } | null; activity: RepositoryPeriods; asOf: string }
+  | { status: "unavailable" };
+
 export interface GitHubRepository {
   id: string;
   nameWithOwner: string;

@@ -83,7 +83,7 @@
 - 如果用户在设置页清空仓库根目录并保存，应用回退到默认自动发现路径；不会保存一个导致仓库扫描永久为空的配置
 - Windows 开机自启偏好写入 Electron `userData/settings.json` 的 `startup.launchAtLogin`，默认值为 `false`。仅 Windows 正式安装版调用 Electron 登录启动项 API；保存时先确认系统状态已更新，再持久化偏好，持久化失败时尝试回滚系统状态。应用每次启动会按本地偏好重新校准；开发模式和非 Windows 平台不注册启动项。
 - 总览变化显示偏好写入 Electron `userData/settings.json` 的 `overview.comparisonDisplay`，合法值为 `percentage / absolute`，默认 `percentage`；旧配置缺少该字段时自动补为默认值。切换只改变顶部四卡的变化说明，不触发 Codex / Git 重新采集。
-- 代码仓库页通过独立 IPC 请求 gh 当前账号的完整可见关联仓库。固定使用 github.com，按 GitHub 仓库 ID 去重、按 owner 和登录名区分自有及其他关联仓库。原有 repositories.items / summary.totalTracked 表示本机工作目录。按 origin 精确关联，同一远端的多个工作目录可分别查看。
+- 代码仓库页通过独立 IPC 请求 gh 当前账号的完整可见关联仓库。固定使用 github.com，按 GitHub 仓库 ID 去重、按 owner 和登录名区分自有及其他关联仓库。repositories.items / summary.totalTracked 表示仓库页发现的本机工作目录，另包含 Codex 项目清单中自身带 .git 的根目录。总览与账本继续使用会话及配置目录。按 origin 精确关联，同一远端的多个工作目录可分别查看。
 - 重点命令：
   - `git rev-list --count --since=... HEAD`
   - `git log --numstat --format=tformat:`
@@ -285,7 +285,7 @@
 ## 4. 首版边界
 
 - 不上传原始 session
-- 仓库清单通过 GitHub CLI 只读查询，提交与增删行继续使用本地 Git。
+- 仓库页优先取本机工作区。未匹配的仓库通过 gh 查询默认分支并固定首次读取的 HEAD，按 committedDate 汇总当前自然日、滚动 7 天和自然月的提交数、additions、deletions。改动行数为增删之和。空仓库显示零，分页失败显示未知并排除在汇总覆盖数外。GitHub 数据仅进入仓库工作台，Codex 归因保持本机口径。
 - 未定价模型的估值函数返回 null；事件 apiPricingStatus / creditPricingStatus 标为 unpriced。兼容数值聚合字段只累加已知部分，内部加数 0 不表示免费；模型详情继续展示未定价。
 - 不把自然月 Token 或默认计费月 Token 伪装成真实月额度；月额度必须等待 Codex 原始 `rate_limits` 暴露可验证字段。
 

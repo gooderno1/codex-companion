@@ -11,6 +11,7 @@ const api: CodexCompanionApi = {
   getNotifications: () => ipcRenderer.invoke("notifications:get"),
   markNotificationsRead: (keys) => ipcRenderer.invoke("notifications:mark-read", keys),
   getGitIntegrationStatus: () => ipcRenderer.invoke("git:status"),
+  getGitHubActivity: (id, asOf) => ipcRenderer.invoke("github:activity", id, asOf),
   getGitHubInventory: () => ipcRenderer.invoke("github:inventory"),
   getUpdateState: () => ipcRenderer.invoke("updates:get-state"),
   checkForUpdates: () => ipcRenderer.invoke("updates:check"),

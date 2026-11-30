@@ -1,4 +1,4 @@
-import { readdir } from "node:fs/promises";
+import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
 
 import type { RepoMetric } from "../../shared/contracts";
@@ -9,6 +9,7 @@ import type { CodexSessionSummary } from "./codexCollector";
 interface CollectGitDataArgs {
   repoRoots: string[];
   sessions: CodexSessionSummary[];
+  projectRoots?: string[];
   activityWindows?: Array<{
     key: "fiveHour" | "weekLimit" | "billingMonth";
     start: Date;
@@ -20,6 +21,7 @@ interface CollectGitDataArgs {
 export interface CollectedGitData {
   roots: string[];
   items: RepoMetric[];
+  workbenchItems: RepoMetric[];
   sessionRepoMap: Map<string, string>;
 }
 
@@ -218,6 +220,7 @@ async function discoverReposUnderRoot(
 export async function collectGitData({
   repoRoots,
   sessions,
+  projectRoots = [],
   activityWindows = [],
   now = new Date()
 }: CollectGitDataArgs): Promise<CollectedGitData> {
@@ -250,6 +253,16 @@ export async function collectGitData({
     }
   }
 
+  // 总览和账本沿用会话与配置目录的范围；仓库工作台额外识别 Codex 已登记的 Git 根目录。
+  const dashboardIds = new Set(resolvedRepoPaths.keys());
+  for (const projectRoot of new Set(projectRoots)) {
+    if (!path.isAbsolute(projectRoot)) continue;
+    const fullPath = path.resolve(projectRoot);
+    const id = repoIdFor(fullPath);
+    if (resolvedRepoPaths.has(id)) continue;
+    const marker = await stat(path.join(fullPath, ".git")).catch(() => null);
+    if (marker?.isFile() || marker?.isDirectory()) resolvedRepoPaths.set(id, fullPath);
+  }
   const repoItems: RepoMetric[] = [];
   const startOfToday = new Date(
     now.getFullYear(),
@@ -371,7 +384,8 @@ export async function collectGitData({
 
   return {
     roots: effectiveRoots,
-    items: repoItems,
+    items: repoItems.filter(repo => dashboardIds.has(repo.id)),
+    workbenchItems: repoItems,
     sessionRepoMap
   };
 }

@@ -1800,8 +1800,10 @@ async function collectDashboardSnapshot(
     addMinutes(billingMonthStart, -1),
     preferences.billingMonthStartDay
   );
+  const projectCatalog = await readCodexProjects(codex.codexHome);
   const gitStartedMs = Date.now();
   const git = await collectGitData({
+    projectRoots: projectCatalog.projects.flatMap(project => project.rootPaths),
     repoRoots: preferences.repoRoots,
     sessions: codex.sessions,
     activityWindows: [
@@ -2105,7 +2107,7 @@ async function collectDashboardSnapshot(
     }
   ];
 
-  const [projectCatalog, sessionNames] = await Promise.all([readCodexProjects(codex.codexHome), readCodexSessionNames(codex.codexHome)]);
+  const sessionNames = await readCodexSessionNames(codex.codexHome);
   const sessionProjectMap = new Map(codex.sessions.map(session => [session.sessionId, projectForSession(projectCatalog, session)]));
   const sessions = serializeSessions(codex.sessions, git.sessionRepoMap).map(session => {
     const projectId = sessionProjectMap.get(session.sessionId) ?? UNATTRIBUTED_PROJECT;
@@ -2324,26 +2326,26 @@ async function collectDashboardSnapshot(
     },
     repositories: {
       roots: git.roots,
-      items: git.items.sort((left, right) => right.tokens.total - left.tokens.total),
+      items: git.workbenchItems.sort((left, right) => right.tokens.total - left.tokens.total),
       summary: {
-        totalTracked: git.items.length,
-        attributedRepoCount: git.items.reduce(
+        totalTracked: git.workbenchItems.length,
+        attributedRepoCount: git.workbenchItems.reduce(
           (sum, repo) => sum + (repo.sessionCount > 0 || repo.tokens.total > 0 ? 1 : 0),
           0
         ),
-        attributedTokens: git.items.reduce(
+        attributedTokens: git.workbenchItems.reduce(
           (sum, repo) => sum + repo.tokens.total,
           0
         ),
-        todayChangedLines: git.items.reduce(
+        todayChangedLines: git.workbenchItems.reduce(
           (sum, repo) => sum + repo.activity.today.changedLines,
           0
         ),
-        sevenDayChangedLines: git.items.reduce(
+        sevenDayChangedLines: git.workbenchItems.reduce(
           (sum, repo) => sum + repo.activity.sevenDays.changedLines,
           0
         ),
-        monthChangedLines: git.items.reduce(
+        monthChangedLines: git.workbenchItems.reduce(
           (sum, repo) => sum + repo.activity.month.changedLines,
           0
         )
