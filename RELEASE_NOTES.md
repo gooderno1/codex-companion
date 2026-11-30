@@ -12,6 +12,13 @@ Windows 正式发布的签名范围、角色、人工审批、元数据和验证
 - Token、API 等价成本和会话数来自本机 Codex 会话。多个工作树按会话归因汇总投入，代码改动采用所选工作区。
 - 已完成 Windows 桌面工作台实测、仓库采集回归和构建。GitHub 数据需要本机 gh 登录。沿用现有设置和未签名 Windows 安装包，由用户确认安装。
 
+### v0.8.1 发布验收
+
+- 主线合入 a2baafb，稳定标签指向 e108d73。[主线 CI](https://github.com/gooderno1/codex-companion/actions/runs/46412462626)、[标签 CI](https://github.com/gooderno1/codex-companion/actions/runs/46412503550) 和 [Windows 打包](https://github.com/gooderno1/codex-companion/actions/runs/46412503503) 均通过。
+- [稳定版 v0.8.1](https://github.com/gooderno1/codex-companion/releases/tag/v0.8.1) 已设为 Latest。四项附件与工作流产物的 SHA256 相符，公开 latest.yml 的安装包路径、大小和 SHA512 已核验。
+- Windows 安装包共 103050008 字节，差分映射的 4945 块覆盖完整安装包。产品版本 0.8.1，签名状态 NotSigned，SHA256 为 `8e8a0a88a4cb7bc387994c7e7c7669d104ac91d8a33e5da94e22a4f017f368b9`。
+- Windows 已安装的 v0.8.0 在「设置 → 应用更新」显示可用版本 v0.8.1，按已有偏好开始下载。安装交由用户确认。
+
 ## [2026-11-30] v0.8.0 代码仓库页
 
 - 包含 v0.8.0-dev.2 仓库页修正和 v0.8.0-dev.3 稳定版打包，基于 v0.7.17 稳定版。独立开发的 LifeHub 设备账本和主线的模型计费历史页面保留在各自开发分支与主线。
