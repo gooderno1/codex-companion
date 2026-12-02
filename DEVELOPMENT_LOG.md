@@ -1,5 +1,14 @@
 # DEVELOPMENT LOG
 
+## [2026-12-02] v0.8.4-dev.1 fix(pricing) 同步 GPT-5.6 Sol 促销后费率
+
+- 开发原因为 GPT-5.6 Sol API 促销结束，官方发布后续费率。另记录 Business 席位 Fast 优惠。
+- 实现方式为追加 12 月 2 日价格快照，保留 11 月 25 日报价和未知生效时间。同步 Standard、Fast、Batch、Flex 的缓存写入与长短上下文规则。
+- 打开「总览」「用量账本」或项目用量详情，成本随当前价格快照重估。合成样例从 3.12 USD 升至 4.40 USD，credits 保持 78。活动成本索引升为 110，原始额度索引维持 1。
+- 验证覆盖 Windows 本地构建、价格和缓存重估、Windows 更新元数据及发布链现有回归。用量核心依赖为 v0.2.0-dev.4。
+- 主线保留「额度估算」的模型计费历史入口。GPT-5.6 Sol 增加 12 月 2 日的价格和规则差异，通用规则增加 Business Fast 优惠。[官方来源与样例](docs/model-pricing-2026-12-02.md)
+- 发布验收通过。Windows 标签 CI 与 Windows 打包成功。安装包为 0.8.3，签名状态为 NotSigned，blockmap 覆盖 103,051,222 个字节。四个公开附件和稳定通道 latest.yml 均与工作流产物一致。 [稳定版](https://github.com/gooderno1/codex-companion/releases/tag/v0.8.3)
+
 ## [2026-11-30] v0.8.2-dev.1 chore(repositories): 合入稳定版工作台
 
 - 主线合入 v0.8.1-dev.2 与 dev.3，保留主线已有的模型计费历史。正式安装包从 v0.8.0 稳定基线构建。

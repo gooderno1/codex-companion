@@ -13,8 +13,7 @@
 | `gpt-6-cyber` | 2026-11-05 | API 公告 11-05；另有独立审批的 Codex 计费 | [2026-11-25](../src/main/collectors/pricing-catalogs/2026-11-25.json) |
 | `gpt-6-astra-law` | 未知 | 09-17 配置公告确认 ChatGPT 与 Codex 受限开放，API 首日未知 | [2026-11-25](../src/main/collectors/pricing-catalogs/2026-11-25.json) |
 | `gpt-6.2-astra-law` | 2026-11-17 | 11-17 配置公告，API 与 Work/Codex 账单价目表单列 | [2026-11-25](../src/main/collectors/pricing-catalogs/2026-11-25.json) |
-| `gpt-6.2-astra` | 2026-11-17 | API / Codex / Work 同日开放 | [2026-11-25](../src/main/collectors/pricing-catalogs/2026-11-25.json) | 追加 Rosalind、Cyber 与 Astra Law 五个精确型号及可核实的计费规则。生效日未知 | [当次核查](model-pricing-2026-11-25.md) |
-| [2026-11-18](../src/main/collectors/pricing-catalogs/2026-11-18.json) |
+| `gpt-6.2-astra` | 2026-11-17 | API / Codex / Work 同日开放，见[官方公告](https://learn.chatgpt.com/docs/whats-new/gpt-62-astra-sol) | [2026-11-18](../src/main/collectors/pricing-catalogs/2026-11-18.json) |
 | `gpt-6.2-sol` | 2026-11-17 | API / Codex / Work 同日开放 | [2026-11-18](../src/main/collectors/pricing-catalogs/2026-11-18.json) |
 | `gpt-6.1-terra` | 2026-10-26 | Codex 与 Work 同日开放 | [2026-10-27](../src/main/collectors/pricing-catalogs/2026-10-27.json) |
 | `gpt-6.1-sol` | 2026-09-29 | API 发布 | [2026-09-30](../src/main/collectors/pricing-catalogs/2026-09-30.json) |
@@ -46,6 +45,8 @@
 
 | 快照（完整数据） | 本次收录或修订 | 查阅依据 |
 | --- | --- | --- |
+| [2026-12-02](../src/main/collectors/pricing-catalogs/2026-12-02.json) | GPT-5.6 Sol API 促销后费率与缓存写价。另记录 Business Standard 和 Premium 席位限时 Fast 规则 | [当次核查](model-pricing-2026-12-02.md) |
+| [2026-11-25](../src/main/collectors/pricing-catalogs/2026-11-25.json) | 收录五个 Rosalind、Cyber 与 Astra Law 型号及已核实的规则 | [当次核查](model-pricing-2026-11-25.md) |
 | [2026-11-18](../src/main/collectors/pricing-catalogs/2026-11-18.json) | 收录 GPT-6.2 Astra / Sol 的 USD、credits、速度促销、缓存和长上下文规则；四个型号新增后台完成窗口，实际价格生效日未知 | [当次核查](model-pricing-2026-11-18.md) |
 | [2026-11-17](../src/main/collectors/pricing-catalogs/2026-11-17.json) | `gpt-6-luna` 印度区域移除 11-14 快照的联系销售标注。图像仍需审批，具体生效日未知 | [OpenAI 区域处理指南](https://developers.openai.com/api/docs/guides/data-residency) |
 | [2026-11-14](../src/main/collectors/pricing-catalogs/2026-11-14.json) | 修正 Luna 澳大利亚、印度、日本地区准入与图像审批条件 | [v0.7.11 发布记录](../RELEASE_NOTES.md) |

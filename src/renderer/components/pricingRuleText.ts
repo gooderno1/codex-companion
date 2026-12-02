@@ -1,4 +1,9 @@
 const labels: Record<string, string> = {
+  businessFastPromotion: "Business 席位 Fast 优惠",
+  plan: "方案", seats: "适用席位", supportedModelsOnly: "限支持 Fast 的模型", multiplier: "实际扣减倍率",
+  successorObservedAt: "后续价格核对日", successorEffectiveFrom: "后续价格生效日",
+  "chatgpt-business": "ChatGPT Business", standard: "Standard", premium: "Premium",
+  "included-usage": "套餐内额度", "workspace-credits": "工作区 credits", "audit-only": "仅供查阅",
   apiStandardLongContextUsdPerMillion: "API Standard 长上下文（USD／百万 Token）",
   apiStandaloneFedRampMultiplier: "独立 FedRAMP 端点 API 倍率",
   cacheWrite30m: "30 分钟缓存写入",

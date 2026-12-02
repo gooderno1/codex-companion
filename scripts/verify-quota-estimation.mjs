@@ -36,6 +36,14 @@ assert.ok(!modelHistory(snapshots, "gpt-6.1-terra").rules.some(row => row.date =
 assert.ok(modelHistory(snapshots, "gpt-5.4").prices.some(row => row.retained));
 assert.equal(modelHistory(snapshots, "gpt-5").prices[0].rate.inputCreditsPerMillion, null);
 assert.ok(commonRuleHistory(snapshots).some(row => row.changes.some(c => c.key === "apiCacheWriteLifetimes")));
+const solHistory = modelHistory(snapshots, "gpt-5.6-sol");
+assert.equal(solHistory.prices[0].date, "2026-12-02");
+assert.equal(solHistory.prices[0].rate.inputUsdPerMillion, 5);
+assert.ok(solHistory.prices.some(row => row.rate.inputUsdPerMillion === 4));
+assert.ok(solHistory.rules[0].changes.some(change => change.key === "cacheWrite12hUsdPerMillion" && change.after === 12.5));
+const businessFast = commonRuleHistory(snapshots)[0].changes.find(change => change.key === "businessFastPromotion");
+assert.equal(businessFast.after.multiplier, 1);
+assert.equal(businessFast.after.untilDate, "2026-12-31");
 const start = Date.parse("2026-09-01T00:00:00Z"), hour = 3600000;
 const now = start + 9 * 86400000;
 const request = { startAt: new Date(start).toISOString(), endAt: new Date(now).toISOString(), catalogVersion: "2026-11-18" };

@@ -4,6 +4,15 @@
 
 Windows 正式发布的签名范围、角色、人工审批、元数据和验证规则见 [CODE_SIGNING_POLICY.md](./CODE_SIGNING_POLICY.md)。当前定价发布仍为未签名版本；固定 stable Release 自动下载和用户确认安装继续开放，普通退出不安装。如后续取得可用签名，再切换为可信 publisher 校验。
 
+## [2026-12-02] v0.8.3 模型计费更新
+
+- 基于 v0.8.1，包含 v0.8.3-dev.1 的定价修正。v0.8.2-dev.1 的桌面历史界面留在开发主线。
+- GPT-5.6 Sol API Standard 每百万普通输入／缓存读取／输出由 USD 4／0.40／20 更新为 5／0.50／30。更新缓存写入报价，保留历次快照。
+- 「总览」「用量账本」及项目用量详情会自动重估已有记录，无需手动清理缓存。Codex 标准 credits 为 100／10／500。
+- 记录 ChatGPT Business Standard 和 Premium 席位截至 12 月 31 日的 Fast 优惠。工作区的实际扣费按适用订阅执行。
+- 发布验证覆盖本地构建、价格与重估回归、标签 CI、Windows 打包和 stable 更新附件。安装沿用现行未签名策略，由用户确认。[费率和适用规则](docs/model-pricing-2026-12-02.md)
+- Windows 标签 CI 与 Windows 打包成功。安装包为 0.8.3，签名状态为 NotSigned，blockmap 覆盖 103,051,222 个字节。四个公开附件和稳定通道 latest.yml 均与工作流产物一致。 [标签 CI](https://github.com/gooderno1/codex-companion/actions/runs/46852978579) · [Windows 打包](https://github.com/gooderno1/codex-companion/actions/runs/46852978547) · [正式 Release](https://github.com/gooderno1/codex-companion/releases/tag/v0.8.3)
+
 ## [2026-11-30] v0.8.1 仓库活动工作台
 
 - 基于 v0.8.0，包含 v0.8.1-dev.2 和 v0.8.1-dev.3 的仓库页修正。
