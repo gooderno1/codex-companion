@@ -21,7 +21,7 @@ assert.equal(research.rules.at(-1).date, "2026-09-19");
 for (const id of ["gpt-6-rosalind","gpt-rosalind-discovery","gpt-6-cyber","gpt-6-astra-law","gpt-6.2-astra-law"]) {
   const timeline = modelHistory(snapshots, id);
   assert.deepEqual(timeline.prices.map(entry => entry.date), ["2026-11-25"], id);
-  assert.equal(timeline.rules[0].date, "2026-11-25", id);
+  assert.equal(timeline.rules.at(-1).date, "2026-11-25", id);
 }
 const luna = modelHistory(snapshots, "gpt-6-luna");
 const regionChange = luna.rules.find(row => row.date === "2026-11-14").changes.find(c => c.key === "regionalStandardProcessing");
@@ -38,9 +38,19 @@ assert.equal(modelHistory(snapshots, "gpt-5").prices[0].rate.inputCreditsPerMill
 assert.ok(commonRuleHistory(snapshots).some(row => row.changes.some(c => c.key === "apiCacheWriteLifetimes")));
 const solHistory = modelHistory(snapshots, "gpt-5.6-sol");
 assert.equal(solHistory.prices[0].date, "2026-12-02");
+assert.equal(solHistory.rules[0].date, "2026-12-03");
+const workspacePricing = solHistory.rules[0].changes.find(change => change.key === "workspaceStandardPricing");
+assert.equal(workspacePricing.before, undefined);
+assert.equal(workspacePricing.after.workspaceCreditsPerMillion.output, 750);
+assert.equal(workspacePricing.after.publishedCodexCreditsPerMillion.output, 500);
+const cyberHistory = modelHistory(snapshots, "gpt-6-cyber");
+const cyberChange = cyberHistory.rules[0].changes.find(change => change.key === "apiStandardLongContextUsdPerMillion");
+assert.equal(cyberHistory.rules[0].date, "2026-12-03");
+assert.equal(cyberChange.before.cacheWrite12h, null);
+assert.equal(cyberChange.after.cacheWrite12h, 100);
 assert.equal(solHistory.prices[0].rate.inputUsdPerMillion, 5);
 assert.ok(solHistory.prices.some(row => row.rate.inputUsdPerMillion === 4));
-assert.ok(solHistory.rules[0].changes.some(change => change.key === "cacheWrite12hUsdPerMillion" && change.after === 12.5));
+assert.ok(solHistory.rules.find(row => row.date === "2026-12-02").changes.some(change => change.key === "cacheWrite12hUsdPerMillion" && change.after === 12.5));
 const businessFast = commonRuleHistory(snapshots)[0].changes.find(change => change.key === "businessFastPromotion");
 assert.equal(businessFast.after.multiplier, 1);
 assert.equal(businessFast.after.untilDate, "2026-12-31");

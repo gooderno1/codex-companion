@@ -1,4 +1,9 @@
 const labels: Record<string, string> = {
+  workspaceStandardPricing: "工作区 Standard 价卡", appliesToAliases: "适用别名", plans: "适用方案",
+  workspaceCreditsPerMillion: "工作区 credits／百万 Token", enterpriseUsdPerMillion: "企业按量 USD／百万 Token",
+  publishedCodexCreditsPerMillion: "公开 Codex credits／百万 Token",
+  "token-based-workspace-credits": "按 Token 扣工作区 credits", "token-based-enterprise-usd": "企业 USD 按量",
+  "audit-only-workspace-rate-card": "查阅工作区适用报价",
   businessFastPromotion: "Business 席位 Fast 优惠",
   plan: "方案", seats: "适用席位", supportedModelsOnly: "限支持 Fast 的模型", multiplier: "实际扣减倍率",
   successorObservedAt: "后续价格核对日", successorEffectiveFrom: "后续价格生效日",

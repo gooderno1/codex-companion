@@ -5,7 +5,8 @@ import { createHash } from "node:crypto";
 const require = createRequire(import.meta.url);
 const { estimateApiCostUsd, estimateCodexCredits, resolvePricingRate, PRICING_CATALOG_VERSION, PRICING_CATALOG_HISTORY } = require("../dist-electron/main/collectors/pricing.js");
 const { DashboardService } = require("../dist-electron/main/collectors/dashboardCollector.js");
-const catalog = JSON.parse(readFileSync(new URL("../src/main/collectors/pricing-catalogs/2026-12-02.json", import.meta.url)));
+const catalog = JSON.parse(readFileSync(new URL("../src/main/collectors/pricing-catalogs/2026-12-03.json", import.meta.url)));
+const december2 = PRICING_CATALOG_HISTORY.find(entry => entry.catalogVersion === "2026-12-02");
 const november25 = PRICING_CATALOG_HISTORY.find(entry => entry.catalogVersion === "2026-11-25");
 const sample = { input: 1000000, cachedInput: 800000, output: 100000, reasoningOutput: 50000, total: 1100000 };
 for (const [model,usd,credits] of [
@@ -46,7 +47,7 @@ const old = {...cache,pricingCatalogVersion:"old",sourceHealth:{refreshHistory:[
 const service = new DashboardService({read:async()=>({get codexHome(){throw new Error("synthetic collection failure");}})},{read:async()=>old});
 await assert.rejects(service.getSnapshot(true),/synthetic collection failure/);
 
-assert.equal(PRICING_CATALOG_VERSION,"2026-12-02");
+assert.equal(PRICING_CATALOG_VERSION,"2026-12-03");
 assert.equal(PRICING_CATALOG_HISTORY.find(c=>c.catalogVersion==="2026-09-19").rates["gpt-6-sol"],undefined);
 for (const model of ["gpt-6.1-sol","gpt-6-sol","gpt-6-luna"]) {
   assert.equal(catalog.rules[model].apiFastMultiplier,2);
@@ -323,7 +324,7 @@ for (const [id, usd, credits] of [
   assert.equal(catalog.rules[id].codexEffectiveFrom, null);
 }
 assert.equal(catalog.rules["gpt-6-cyber"].longContext.threshold, 272000);
-assert.equal(catalog.rules["gpt-6-cyber"].apiStandardLongContextUsdPerMillion.cacheWrite12h, null);
+assert.equal(december2.rules["gpt-6-cyber"].apiStandardLongContextUsdPerMillion.cacheWrite12h, null);
 assert.equal(catalog.rules["gpt-6-rosalind"].promotion.codexCredits.successorRates, null);
 assert.equal(await new DashboardService({}, {read: async () => ({...cache, pricingCatalogVersion: "2026-11-18"})}).getCachedSnapshot(), null);
 console.log("专用型号标准估值、未知字段、历史快照与旧仪表盘缓存回归通过。");
@@ -358,7 +359,7 @@ for (const [model, rate] of Object.entries(november25.rates)) {
   if (model !== solId) assert.deepEqual(catalog.rates[model], rate, model);
 }
 for (const [model, rule] of Object.entries(november25.rules)) {
-  if (model !== solId) assert.deepEqual(catalog.rules[model], rule, model);
+  if (model !== solId) assert.deepEqual(december2.rules[model], rule, model);
 }
 const {businessFastPromotion, ...priorBillingRules} = catalog.billingRules;
 assert.deepEqual(priorBillingRules, november25.billingRules);
@@ -371,3 +372,33 @@ assert.equal(await new DashboardService({}, {
   read: async () => ({...cache, pricingCatalogVersion: november25.catalogVersion})
 }).getCachedSnapshot(), null);
 console.log("GPT-5.6 Sol 促销后报价、Business Fast 优惠范围、旧快照与缓存版本回归通过。");
+
+assert.deepEqual(catalog.rates, december2.rates);
+assert.deepEqual(catalog.aliases, december2.aliases);
+assert.deepEqual(catalog.pending, december2.pending);
+assert.deepEqual(catalog.billingRules, december2.billingRules);
+assert.deepEqual(catalog.rules["gpt-6-cyber"], {
+  ...december2.rules["gpt-6-cyber"],
+  apiStandardLongContextUsdPerMillion: {input: 40, cachedInput: 4, output: 150, cacheWrite30m: 50, cacheWrite12h: 100}
+});
+const {workspaceStandardPricing, ...priorSolRules} = catalog.rules[solId];
+assert.deepEqual(priorSolRules, december2.rules[solId]);
+assert.deepEqual(workspaceStandardPricing, {
+  appliesToAliases: ["gpt-daybreak-blue-latest"],
+  surfaces: ["codex", "chatgpt-work"],
+  workspaceCreditsPerMillion: {
+    plans: ["business", "enterprise", "edu"], billingBasis: "token-based-workspace-credits", input: 125, cachedInput: 12.5, output: 750
+  },
+  enterpriseUsdPerMillion: {
+    plans: ["enterprise"], billingBasis: "token-based-enterprise-usd", input: 5, cachedInput: .5, output: 30
+  },
+  publishedCodexCreditsPerMillion: {input: 100, cachedInput: 10, output: 500},
+  effectiveFrom: null, verifiedAt: "2026-12-03", application: "audit-only-workspace-rate-card"
+});
+for (const [model, rules] of Object.entries(december2.rules)) {
+  if (model !== solId && model !== "gpt-6-cyber") assert.deepEqual(catalog.rules[model], rules, model);
+}
+assert.equal(await new DashboardService({}, {
+  read: async () => ({...cache, pricingCatalogVersion: december2.catalogVersion})
+}).getCachedSnapshot(), null, "旧仪表盘快照需刷新价格目录标记");
+console.log("工作区价卡、Cyber 长上下文缓存写价及旧快照回归通过。");
