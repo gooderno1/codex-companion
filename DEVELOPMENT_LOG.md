@@ -1,5 +1,13 @@
 # DEVELOPMENT LOG
 
+## [2026-12-03] v0.8.5-dev.1 fix(pricing) 核对工作区报价及长上下文缓存写价
+
+- OpenAI 更新 GPT-5.6 Sol 与 Daybreak Blue 的工作区报价。新增单独的 Standard 工作区规则，按 Token 计的工作区 credits 为 125／12.5／750，企业按量 USD 为 5／0.50／30，单位均为每百万 Token。
+- GPT-6 Cyber 请求输入超过 272,000 Token 时，30 分钟和 12 小时写入分别为 50 和 100 USD／百万 Token。保留旧快照的未知字段。
+- 仪表盘以 12 月 3 日快照刷新目录标记。合成用量的通用估值仍为 4.40 USD 和 78 credits。工作区与公开价的适用范围及未知切换时刻见核查记录。
+- Windows 验证覆盖构建、报价范围、旧快照、仪表盘缓存刷新和现有发布回归。当前定价输入和额度索引沿用原口径。用量核心为 v0.2.0-dev.4。
+- 正式版基于 v0.8.3。 [核查记录](docs/model-pricing-2026-12-03.md)
+
 ## [2026-12-02] v0.8.3-dev.1 fix(pricing) 更新 GPT-5.6 Sol 促销后费率
 
 - 开发原因为 GPT-5.6 Sol API 促销结束，官方发布后续费率。另记录 Business 席位 Fast 优惠。
