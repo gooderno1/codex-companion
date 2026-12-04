@@ -4,6 +4,13 @@
 
 Windows 正式发布的签名范围、角色、人工审批、元数据和验证规则见 [CODE_SIGNING_POLICY.md](./CODE_SIGNING_POLICY.md)。当前定价发布仍为未签名版本；固定 stable Release 自动下载和用户确认安装继续开放，普通退出不安装。如后续取得可用签名，再切换为可信 publisher 校验。
 
+## [2026-12-04] v0.8.7 GPT-5.6 Sol 公开 credits
+
+- 基于 v0.8.5，包含 v0.8.7-dev.1 定价更新。桌面模型历史入口继续在开发主线验收。
+- GPT-5.6 Sol 及 Daybreak Blue 的公开 Codex Standard 估值更新为每百万 Token 125／12.5／750 credits。已有用量会自动重估，原始记录与旧价快照保留。
+- 记录 Sol 和 Terra 的 Codex 退出阶段、迁移计划与例外。API USD 价格保持。
+- 验证覆盖本地构建、价格与缓存回归、标签 CI、Windows 打包和更新附件。安装沿用未签名策略，由用户确认。[官方依据](docs/model-pricing-2026-12-04.md)
+
 ## [2026-12-03] v0.8.5 工作区价卡与缓存写价
 
 - 基于 v0.8.3，包含 v0.8.5-dev.1 定价更新。桌面模型历史入口继续在开发主线验收。

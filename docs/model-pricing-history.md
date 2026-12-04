@@ -45,6 +45,7 @@
 
 | 快照（完整数据） | 本次收录或修订 | 查阅依据 |
 | --- | --- | --- |
+| [2026-12-04](../src/main/collectors/pricing-catalogs/2026-12-04.json) | GPT-5.6 Sol／Daybreak Blue 购买 credits 优惠结束，记录 Sol 与 Terra 的 Codex 退出阶段 | [当次核查](model-pricing-2026-12-04.md) |
 | [2026-12-03](../src/main/collectors/pricing-catalogs/2026-12-03.json) | GPT-5.6 Sol／Daybreak Blue 工作区价卡和 GPT-6 Cyber 长上下文缓存写价 | [当次核查](model-pricing-2026-12-03.md) |
 | [2026-12-02](../src/main/collectors/pricing-catalogs/2026-12-02.json) | GPT-5.6 Sol API 促销后费率与缓存写价。另记录 Business Standard 和 Premium 席位限时 Fast 规则 | [当次核查](model-pricing-2026-12-02.md) |
 | [2026-11-25](../src/main/collectors/pricing-catalogs/2026-11-25.json) | 收录五个 Rosalind、Cyber 与 Astra Law 型号及已核实的规则 | [当次核查](model-pricing-2026-11-25.md) |
