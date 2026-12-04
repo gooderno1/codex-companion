@@ -85,16 +85,17 @@ try {
   local.close();
   index.close();
   const stale = new DatabaseSync(path.join(store, dbFile));
-  stale.exec("PRAGMA user_version=109");
+  stale.exec("PRAGMA user_version=110");
   for (const row of stale.prepare("SELECT file,seq,payload FROM events").all()) {
-    const event = JSON.parse(row.payload); event.apiCostUsd = event.tokens.input * 4 / 1e6;
+    const event = JSON.parse(row.payload);
+    event.creditsEstimate = event.tokens.input * 100 / 1e6;
     stale.prepare("UPDATE events SET payload=? WHERE file=? AND seq=?").run(JSON.stringify(event), row.file, row.seq);
   }
   stale.close(); index = new ActivityIndex(store, home);
   assert.equal((await index.refresh()).parsedFiles, 1, "价格升级使旧 SQLite 派生成本失效");
   const revalued = await index.query({ startAt, endAt });
   assert.ok(Math.abs(revalued.events.reduce((sum,e)=>sum+e.apiCostUsd,0)-.0009)<1e-12);
-  assert.ok(Math.abs(revalued.events.reduce((sum,e)=>sum+e.creditsEstimate,0)-.018)<1e-12);
+  assert.ok(Math.abs(revalued.events.reduce((sum,e)=>sum+e.creditsEstimate,0)-.0225)<1e-12);
   assert.equal(revalued.events.reduce((sum,e)=>sum+e.tokens.total,0), 180);
   assert.equal((await index.refresh()).reusedFiles, 1, "重估后恢复复用");
   const archived = path.join(home, "archived_sessions", path.basename(file));

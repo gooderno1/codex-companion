@@ -1,5 +1,14 @@
 # DEVELOPMENT LOG
 
+## [2026-12-04] v0.8.8-dev.1 fix(pricing) 更新 GPT-5.6 Sol 公开 credits
+
+- GPT-5.6 Sol 和 Daybreak Blue 的 Standard 购买 credits 优惠结束，每百万普通输入／缓存读取／输出由 100／10／500 调至 125／12.5／750。
+- 快照记录 Codex 选择器退出、适用例外与计划迁移，保留旧模型标识和旧费率。精确计费切换时刻未知。
+- 「总览」「用量账本」及项目用量详情用当前快照重估。合成样例从 78 变为 110 credits，API USD 仍为 4.40。会话成本缓存升至 11，活动索引升至 111，原始额度索引保持 1。
+- Windows 验证覆盖构建、定价和缓存重估、历史与发布链回归。用量核心为 v0.2.0-dev.4。
+- 开发主线的「额度估算 → 模型计费历史」可查看最新和旧价快照。 [核查记录](docs/model-pricing-2026-12-04.md)
+- 发布验收通过。安装包 0.8.7 的签名状态为 NotSigned。安装包、blockmap、SHA256 和 latest.yml 已核对，四项公开下载及稳定更新入口与工作流产物一致。[标签 CI](https://github.com/gooderno1/codex-companion/actions/runs/47307748640) · [Windows 打包](https://github.com/gooderno1/codex-companion/actions/runs/47307748629) · [正式 Release](https://github.com/gooderno1/codex-companion/releases/tag/v0.8.7)
+
 ## [2026-12-03] v0.8.6-dev.1 fix(pricing) 核对工作区报价及长上下文缓存写价
 
 - OpenAI 更新 GPT-5.6 Sol 与 Daybreak Blue 的工作区报价。新增单独的 Standard 工作区规则，按 Token 计的工作区 credits 为 125／12.5／750，企业按量 USD 为 5／0.50／30，单位均为每百万 Token。

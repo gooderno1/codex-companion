@@ -1,4 +1,8 @@
 const labels: Record<string, string> = {
+  codexPickerRetirement: "Codex 型号退出", pickerRemovalDate: "选择器移除日期", affectedUsers: "影响范围",
+  threadMigrationFrom: "会话计划迁移起始日", replacementModel: "后续模型", exception: "可用性例外",
+  "most-users": "多数用户", "daybreak-blue": "Daybreak Blue", "uae-inference-residency": "UAE 推理驻留",
+  "purchased-credits": "购买的 credits", ended: "已结束",
   workspaceStandardPricing: "工作区 Standard 价卡", appliesToAliases: "适用别名", plans: "适用方案",
   workspaceCreditsPerMillion: "工作区 credits／百万 Token", enterpriseUsdPerMillion: "企业按量 USD／百万 Token",
   publishedCodexCreditsPerMillion: "公开 Codex credits／百万 Token",
