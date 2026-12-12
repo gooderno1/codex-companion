@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 const require = createRequire(import.meta.url);
 const { estimateApiCostUsd, estimateCodexCredits, resolvePricingRate, PRICING_CATALOG_VERSION, PRICING_CATALOG_HISTORY } = require("../dist-electron/main/collectors/pricing.js");
 const { DashboardService } = require("../dist-electron/main/collectors/dashboardCollector.js");
-const catalog = JSON.parse(readFileSync(new URL("../src/main/collectors/pricing-catalogs/2026-12-04.json", import.meta.url)));
+const catalog = JSON.parse(readFileSync(new URL("../src/main/collectors/pricing-catalogs/2026-12-12.json", import.meta.url)));
 const december3 = PRICING_CATALOG_HISTORY.find(entry => entry.catalogVersion === "2026-12-03");
 const december2 = PRICING_CATALOG_HISTORY.find(entry => entry.catalogVersion === "2026-12-02");
 const november25 = PRICING_CATALOG_HISTORY.find(entry => entry.catalogVersion === "2026-11-25");
@@ -48,7 +48,7 @@ const old = {...cache,pricingCatalogVersion:"old",sourceHealth:{refreshHistory:[
 const service = new DashboardService({read:async()=>({get codexHome(){throw new Error("synthetic collection failure");}})},{read:async()=>old});
 await assert.rejects(service.getSnapshot(true),/synthetic collection failure/);
 
-assert.equal(PRICING_CATALOG_VERSION,"2026-12-04");
+assert.equal(PRICING_CATALOG_VERSION,"2026-12-12");
 assert.equal(PRICING_CATALOG_HISTORY.find(c=>c.catalogVersion==="2026-09-19").rates["gpt-6-sol"],undefined);
 for (const model of ["gpt-6.1-sol","gpt-6-sol","gpt-6-luna"]) {
   assert.equal(catalog.rules[model].apiFastMultiplier,2);
@@ -404,23 +404,24 @@ assert.equal(await new DashboardService({}, {
 }).getCachedSnapshot(), null, "旧仪表盘快照需刷新价格目录标记");
 console.log("工作区价卡、Cyber 长上下文缓存写价及旧快照回归通过。");
 
+const december4 = PRICING_CATALOG_HISTORY.find(entry => entry.catalogVersion === "2026-12-04");
 const newSolCredits = {input: 125, cachedInput: 12.5, output: 750};
-assert.deepEqual(catalog.rates, {
+assert.deepEqual(december4.rates, {
   ...december3.rates,
   [solId]: {...december3.rates[solId], inputCreditsPerMillion: 125, cachedInputCreditsPerMillion: 12.5, outputCreditsPerMillion: 750}
 });
-assert.deepEqual(catalog.rules[solId].promotion.codexCredits, {
+assert.deepEqual(december4.rules[solId].promotion.codexCredits, {
   atLeastThrough: "2026-11-21", billingBasis: "purchased-credits", status: "ended", expiresAt: null,
   successorEffectiveFrom: null, successorObservedAt: "2026-12-04", successorRates: newSolCredits
 });
-assert.deepEqual(catalog.rules[solId].workspaceStandardPricing, {
+assert.deepEqual(december4.rules[solId].workspaceStandardPricing, {
   ...workspaceStandardPricing, verifiedAt: "2026-12-04", publishedCodexCreditsPerMillion: newSolCredits
 });
 for (const [model, replacementModel, exception] of [
   [solId, "gpt-6.2-sol", "daybreak-blue"],
   ["gpt-5.6-terra", "gpt-6.1-terra", "uae-inference-residency"]
 ]) {
-  const {codexPickerRetirement, promotion, workspaceStandardPricing, ...currentRules} = catalog.rules[model];
+  const {codexPickerRetirement, promotion, workspaceStandardPricing, ...currentRules} = december4.rules[model];
   const {promotion: priorPromotion, workspaceStandardPricing: priorWorkspace, ...previousRules} = december3.rules[model];
   assert.deepEqual(currentRules, previousRules);
   assert.deepEqual(codexPickerRetirement, {
@@ -432,11 +433,35 @@ for (const [model, replacementModel, exception] of [
   assert.equal(december3.rules[model].codexPickerRetirement, undefined);
 }
 for (const [model, rule] of Object.entries(december3.rules)) {
-  if (model !== solId && model !== "gpt-5.6-terra") assert.deepEqual(catalog.rules[model], rule, model);
+  if (model !== solId && model !== "gpt-5.6-terra") assert.deepEqual(december4.rules[model], rule, model);
 }
 assert.equal(resolvePricingRate("gpt-daybreak-blue-latest"), resolvePricingRate(solId));
-assert.equal(catalog.effectiveFrom, null);
+assert.equal(december4.effectiveFrom, null);
 assert.equal(await new DashboardService({}, {
   read: async () => ({...cache, pricingCatalogVersion: december3.catalogVersion})
 }).getCachedSnapshot(), null, "旧仪表盘快照需重估 credits");
 console.log("公开 credits 调整、历史促销、确切模型归属与旧缓存重估回归通过。");
+
+const astra63 = "gpt-6.3-astra";
+assert.equal(december4.rates[astra63], undefined);
+assert.equal(estimateApiCostUsd(astra63, sample), 5.92);
+assert.equal(estimateCodexCredits(astra63, sample), 148);
+assert.equal(resolvePricingRate("gpt-6.3-astra-healthcare"), null);
+assert.equal(resolvePricingRate("gpt-6.3"), null);
+assert.equal(catalog.rules[astra63].apiEffectiveFrom, null);
+assert.equal(catalog.rules[astra63].codexEffectiveFrom, null);
+assert.equal(catalog.rules[astra63].longContext.threshold, 272000);
+assert.equal(catalog.rules[astra63].cacheWrite12hPricesByTier.fast.longContextUsdPerMillion, 80);
+assert.equal(catalog.rules[astra63].apiFlexAvailable, false);
+assert.equal(catalog.rules[astra63].apiUltrafastAvailable, false);
+assert.equal(await new DashboardService({}, {read:async()=>({...cache,pricingCatalogVersion:"2026-12-04"})}).getCachedSnapshot(),null);
+
+assert.deepEqual(Object.fromEntries(Object.entries(catalog.rates).filter(([id]) => id !== astra63)), december4.rates);
+assert.deepEqual(catalog.aliases, december4.aliases);
+assert.deepEqual(catalog.rules[astra63].apiBackgroundCompletionWindows.multipliers, {"2h":.7,"8h":.6});
+const {priceEstimation} = require("../dist-electron/main/quotaEstimationPricing.js");
+const astraObservedAt = "2026-12-12T09:42:18Z";
+assert.equal(priceEstimation(astra63,sample,astraObservedAt,PRICING_CATALOG_VERSION,"snapshot"),5.92);
+assert.equal(priceEstimation(astra63,sample,astraObservedAt,"2026-12-04","snapshot"),null);
+assert.equal(priceEstimation(astra63,sample,astraObservedAt,PRICING_CATALOG_VERSION,"historical"),null);
+console.log("GPT-6.3 Astra 定价、派生缓存、上下文规则和历史回归通过。");
