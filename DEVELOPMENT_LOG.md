@@ -1,5 +1,14 @@
 # DEVELOPMENT LOG
 
+## [2026-12-12] v0.8.10-dev.1 fix(pricing) 收录 GPT-6.3 Astra 计费
+
+- 开发原因是 GPT-6.3 Astra 于 12 月 11 日发布并公布双渠道费率。
+- 追加 12 月 12 日快照，保留历史价格、生效日期缺口和 GPT-5 退役证据。
+- 总览和账本重估派生成本。缓存升级至 12，活动索引升级至 112，原始额度索引为 1。100 万输入中 80 万缓存读取，加 10 万输出，估值为 5.92 USD／148 credits。
+- Windows 回归覆盖独立模型匹配、缓存、历史快照和现有发布契约。用量核心为 v0.2.0-dev.4。 [当次核查](docs/model-pricing-2026-12-12.md)
+
+- 发布验收通过。稳定版提交为 5eb75a1356cae13f3574ccc91132063c81ef6fb7，签名状态为 NotSigned。安装包、blockmap、SHA256、latest.yml 及公开稳定更新入口均已核验。[标签 CI](https://github.com/gooderno1/codex-companion/actions/runs/48959787311) · [Windows 打包](https://github.com/gooderno1/codex-companion/actions/runs/48959787336) · [正式 Release](https://github.com/gooderno1/codex-companion/releases/tag/v0.8.9)
+
 ## [2026-12-04] v0.8.8-dev.1 fix(pricing) 更新 GPT-5.6 Sol 公开 credits
 
 - GPT-5.6 Sol 和 Daybreak Blue 的 Standard 购买 credits 优惠结束，每百万普通输入／缓存读取／输出由 100／10／500 调至 125／12.5／750。

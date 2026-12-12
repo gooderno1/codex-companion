@@ -4,6 +4,14 @@
 
 Windows 正式发布的签名范围、角色、人工审批、元数据和验证规则见 [CODE_SIGNING_POLICY.md](./CODE_SIGNING_POLICY.md)。当前定价发布仍为未签名版本；固定 stable Release 自动下载和用户确认安装继续开放，普通退出不安装。如后续取得可用签名，再切换为可信 publisher 校验。
 
+## [2026-12-12] v0.8.9 GPT-6.3 Astra 定价
+
+- 基于 v0.8.7，包含 v0.8.9-dev.1。桌面模型计费历史入口留在开发主线。
+- 总览、用量账本、项目详情和额度估算中的当前快照可估算 GPT-6.3 Astra。每百万普通输入／缓存读取／输出为 API Standard USD 8／0.40／40，Codex Standard 200／10／1000 credits。升级后已有记录可自动重估。
+- 历史费率快照和官方规则可查阅。Windows 安装沿用现行未签名策略，由用户确认。 [核查和适用范围](docs/model-pricing-2026-12-12.md)
+
+- 发布验收通过。稳定版提交为 5eb75a1356cae13f3574ccc91132063c81ef6fb7，签名状态为 NotSigned。安装包、blockmap、SHA256、latest.yml 及公开稳定更新入口均已核验。[标签 CI](https://github.com/gooderno1/codex-companion/actions/runs/48959787311) · [Windows 打包](https://github.com/gooderno1/codex-companion/actions/runs/48959787336) · [正式 Release](https://github.com/gooderno1/codex-companion/releases/tag/v0.8.9)
+
 ## [2026-12-04] v0.8.7 GPT-5.6 Sol 公开 credits
 
 - 基于 v0.8.5，包含 v0.8.7-dev.1 定价更新。桌面模型历史入口继续在开发主线验收。
