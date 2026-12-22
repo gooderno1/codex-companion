@@ -1,5 +1,13 @@
 # DEVELOPMENT LOG
 
+## [2026-12-22] v0.8.11-dev.1 fix(pricing) 收录 GPT-6.2 Cyber
+
+- OpenAI 于 12 月 21 日公布 GPT-6.2 Cyber，面向单独获批的 Daybreak Red API 和 Codex 用户。
+- 追加 12 月 22 日价格快照，按精确 ID 收录 API USD 和适用企业 Codex credits。长上下文、缓存写入和准入条件供查阅。
+- 「总览」「用量账本」「项目用量详情」和「额度估算」重估用量。合成样例为 100 万输入（80 万缓存读取）及 10 万输出，估值为 USD 29.60／740 credits。
+- 会话成本缓存版本为 13，活动索引为 113，原始额度索引为 1。用量核心版本为 v0.2.0-dev.4。
+- 验证覆盖 Windows 构建、精确型号与别名、旧缓存重估、历史快照和发布链。Astra Law 新报价已记录，当前缺少该配置在 Codex 的开放与计费依据。 [当次核查](docs/model-pricing-2026-12-22.md)
+
 ## [2026-12-12] v0.8.9-dev.1 fix(pricing) 收录 GPT-6.3 Astra 计费
 
 - 开发原因是 GPT-6.3 Astra 于 12 月 11 日发布并公布双渠道费率。
