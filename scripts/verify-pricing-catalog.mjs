@@ -48,7 +48,7 @@ const old = {...cache,pricingCatalogVersion:"old",sourceHealth:{refreshHistory:[
 const service = new DashboardService({read:async()=>({get codexHome(){throw new Error("synthetic collection failure");}})},{read:async()=>old});
 await assert.rejects(service.getSnapshot(true),/synthetic collection failure/);
 
-assert.equal(PRICING_CATALOG_VERSION,"2026-12-12");
+assert.equal(PRICING_CATALOG_VERSION,"2026-12-22");
 assert.equal(PRICING_CATALOG_HISTORY.find(c=>c.catalogVersion==="2026-09-19").rates["gpt-6-sol"],undefined);
 for (const model of ["gpt-6.1-sol","gpt-6-sol","gpt-6-luna"]) {
   assert.equal(catalog.rules[model].apiFastMultiplier,2);
@@ -465,3 +465,34 @@ assert.equal(priceEstimation(astra63,sample,astraObservedAt,PRICING_CATALOG_VERS
 assert.equal(priceEstimation(astra63,sample,astraObservedAt,"2026-12-04","snapshot"),null);
 assert.equal(priceEstimation(astra63,sample,astraObservedAt,PRICING_CATALOG_VERSION,"historical"),null);
 console.log("GPT-6.3 Astra 定价、派生缓存、上下文规则和历史回归通过。");
+
+const currentCatalog = PRICING_CATALOG_HISTORY.at(-1);
+const cyber62 = "gpt-6.2-cyber";
+const law63 = "gpt-6.3-astra-law";
+assert.equal(currentCatalog.catalogVersion, PRICING_CATALOG_VERSION);
+assert.equal(currentCatalog.effectiveFrom, null);
+assert.deepEqual(Object.fromEntries(Object.entries(currentCatalog.rates).filter(([id]) => id !== cyber62)), catalog.rates);
+assert.deepEqual(Object.fromEntries(Object.entries(currentCatalog.rules).filter(([id]) => id !== cyber62)), catalog.rules);
+assert.deepEqual(currentCatalog.aliases, catalog.aliases);
+assert.deepEqual(currentCatalog.billingRules, catalog.billingRules);
+assert.equal(resolvePricingRate("gpt-daybreak-red-latest"), resolvePricingRate("gpt-5.6-cyber"));
+assert.equal(resolvePricingRate(law63), null);
+assert.equal(currentCatalog.pending.find(item => item.modelId === law63).application, "audit-only");
+assert.equal(estimateApiCostUsd(cyber62, sample), 29.6);
+assert.equal(estimateCodexCredits(cyber62, sample), 740);
+assert.equal(estimateApiCostUsd(cyber62, {...sample, cachedInput:1000000, output:0}), 2);
+assert.equal(estimateCodexCredits(cyber62, {...sample, cachedInput:1000000, output:0}), 50);
+const cyberRule = currentCatalog.rules[cyber62];
+assert.equal(cyberRule.apiEffectiveFrom, null);
+assert.equal(cyberRule.codexEffectiveFrom, null);
+assert.equal(cyberRule.longContext.threshold, 272000);
+assert.deepEqual(cyberRule.apiStandardLongContextUsdPerMillion,{input:80,cachedInput:4,output:300,cacheWrite30m:100,cacheWrite12h:200});
+assert.equal(cyberRule.codexFastAvailable, false);
+assert.equal(cyberRule.codexUltrafastAvailable, false);
+for (const source of currentCatalog.sources) assert.equal(source.evidenceHash,createHash("sha256").update(source.evidence).digest("hex"));
+const cyberObservedAt = "2026-12-22T09:54:50Z";
+assert.equal(priceEstimation(cyber62,sample,cyberObservedAt,PRICING_CATALOG_VERSION,"snapshot"),29.6);
+assert.equal(priceEstimation(cyber62,sample,cyberObservedAt,catalog.catalogVersion,"snapshot"),null);
+assert.equal(priceEstimation(cyber62,sample,cyberObservedAt,PRICING_CATALOG_VERSION,"historical"),null);
+assert.equal(await new DashboardService({}, {read:async()=>({...cache,pricingCatalogVersion:catalog.catalogVersion})}).getCachedSnapshot(),null);
+console.log("GPT-6.2 Cyber 费率、旧别名、历史快照和估值缓存回归通过。");
