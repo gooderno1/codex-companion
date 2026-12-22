@@ -10,8 +10,7 @@
 | --- | --- | --- | --- |
 | `gpt-6.2-cyber` | 2026-12-21 | API 与 Codex 受限开放，需该型号审批（[官方公告](https://openai.com/index/introducing-gpt-6-2-cyber/)） | [2026-12-22](../src/main/collectors/pricing-catalogs/2026-12-22.json) |
 | `gpt-6.3-astra-law` | 未知 | API 价表单列，企业价卡列 ChatGPT Enterprise；Codex 范围待核实 | 待核实 |
-| `gpt-6.3-astra` | 2026-12-11 | API 发布，Work 与 Codex 同日开始[分批开放](https://help.openai.com/en/articles/6825453-chatgpt-release-notes) | [2026-12-22](../src/main/collectors/pricing-catalogs/2026-12-22.json) | 收录 GPT-6.2 Cyber；记录 GPT-6.3 Astra Law 已确认报价与 Codex 证据缺口 | [当次核查](model-pricing-2026-12-22.md) |
-| [2026-12-12](../src/main/collectors/pricing-catalogs/2026-12-12.json) |
+| `gpt-6.3-astra` | 2026-12-11 | API 发布，Work 与 Codex 同日开始[分批开放](https://help.openai.com/en/articles/6825453-chatgpt-release-notes) | [2026-12-12](../src/main/collectors/pricing-catalogs/2026-12-12.json) |
 | `gpt-6-rosalind` | 2026-10-30 | API、Work 与 Codex 自 10-30 分批向获批组织开放 | [2026-11-25](../src/main/collectors/pricing-catalogs/2026-11-25.json) |
 | `gpt-rosalind-discovery` | 未知 | 官方确认 API、Work 与 Codex 的 Discovery 档；首日未知 | [2026-11-25](../src/main/collectors/pricing-catalogs/2026-11-25.json) |
 | `gpt-6-cyber` | 2026-11-05 | API 公告 11-05；另有独立审批的 Codex 计费 | [2026-11-25](../src/main/collectors/pricing-catalogs/2026-11-25.json) |
@@ -49,6 +48,7 @@
 
 | 快照（完整数据） | 本次收录或修订 | 查阅依据 |
 | --- | --- | --- |
+| [2026-12-22](../src/main/collectors/pricing-catalogs/2026-12-22.json) | 收录 GPT-6.2 Cyber；记录 GPT-6.3 Astra Law 已确认报价与 Codex 证据缺口 | [当次核查](model-pricing-2026-12-22.md) |
 | [2026-12-12](../src/main/collectors/pricing-catalogs/2026-12-12.json) | 收录 GPT-6.3 Astra 标准价、缓存、长上下文、服务档位及条件规则 | [当次核查](model-pricing-2026-12-12.md) |
 | [2026-12-04](../src/main/collectors/pricing-catalogs/2026-12-04.json) | GPT-5.6 Sol／Daybreak Blue 购买 credits 优惠结束，记录 Sol 与 Terra 的 Codex 退出阶段 | [当次核查](model-pricing-2026-12-04.md) |
 | [2026-12-03](../src/main/collectors/pricing-catalogs/2026-12-03.json) | GPT-5.6 Sol／Daybreak Blue 工作区价卡和 GPT-6 Cyber 长上下文缓存写价 | [当次核查](model-pricing-2026-12-03.md) |

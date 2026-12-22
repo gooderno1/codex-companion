@@ -1,6 +1,6 @@
 # DEVELOPMENT LOG
 
-## [2026-12-22] v0.8.11-dev.1 fix(pricing) 收录 GPT-6.2 Cyber
+## [2026-12-22] v0.8.12-dev.1 fix(pricing) 收录 GPT-6.2 Cyber
 
 - OpenAI 于 12 月 21 日公布 GPT-6.2 Cyber，面向单独获批的 Daybreak Red API 和 Codex 用户。
 - 追加 12 月 22 日价格快照，按精确 ID 收录 API USD 和适用企业 Codex credits。长上下文、缓存写入和准入条件供查阅。
